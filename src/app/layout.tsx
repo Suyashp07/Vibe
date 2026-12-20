@@ -1,25 +1,26 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Outfit, Bricolage_Grotesque } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/Inter-Variable.woff2',
   variable: '--font-inter',
   display: 'swap',
+  weight: '100 900',
 });
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
+const bricolage = localFont({
+  src: './fonts/BricolageGrotesque-Variable.woff2',
   variable: '--font-bricolage',
   display: 'swap',
-  weight: ['400', '600', '700', '800'],
+  weight: '400 800',
 });
 
-const outfit = Outfit({
-  subsets: ['latin'],
+const outfit = localFont({
+  src: './fonts/Outfit-Variable.woff2',
   variable: '--font-outfit',
   display: 'swap',
-  weight: ['400', '600', '700'],
+  weight: '400 700',
 });
 
 

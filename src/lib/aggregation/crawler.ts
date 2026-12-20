@@ -7,6 +7,7 @@
 export const BOOKMYSHOW_RE = /(https:\/\/(?:[a-z0-9.-]+\.)?bookmyshow\.com\/events\/[A-Za-z0-9\-]+\/[A-Za-z0-9]+)/gi;
 export const EVENTBRITE_RE = /(https:\/\/(?:[a-z0-9.-]+\.)?eventbrite\.[a-z.]{2,}\/e\/[A-Za-z0-9\-]+)/gi;
 export const DISTRICT_RE = /(https:\/\/(?:[a-z0-9.-]+\.)?district\.in\/events\/[A-Za-z0-9\-]+)/gi;
+export const ALLEVENTS_RE = /(https:\/\/allevents\.in\/[a-z0-9%\-]+\/[a-z0-9\-]+\/\d+)/gi;
 export const LUMA_RE = /(https:\/\/lu\.ma\/[A-Za-z0-9\-]+)/gi;
 
 const LISTING_UA =
@@ -57,7 +58,7 @@ export function extractEventLinks(content: string): string[] {
   const seen = new Set<string>();
   const links: string[] = [];
 
-  const patterns = [BOOKMYSHOW_RE, EVENTBRITE_RE, DISTRICT_RE, LUMA_RE];
+  const patterns = [BOOKMYSHOW_RE, EVENTBRITE_RE, DISTRICT_RE, ALLEVENTS_RE, LUMA_RE];
 
   for (const pattern of patterns) {
     const matches = content.match(pattern) ?? [];
@@ -78,6 +79,7 @@ export function detectPlatform(url: string): string {
   if (lower.includes('bookmyshow.com')) return 'BookMyShow';
   if (lower.includes('eventbrite.')) return 'Eventbrite';
   if (lower.includes('district.in')) return 'District';
+  if (lower.includes('allevents.in')) return 'AllEvents';
   if (lower.includes('lu.ma')) return 'Luma';
   if (lower.includes('insider.in') || lower.includes('paytm.com')) return 'Paytm Insider';
   return 'Partner Site';

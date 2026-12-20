@@ -607,7 +607,7 @@ export function isValidEventPoster(url?: string): boolean {
   if (!url.startsWith('http://') && !url.startsWith('https://')) return false;
   const lower = url.toLowerCase();
   return !lower.match(
-    /(?:share_v\d|like_icon|interested|common\/icons|synopsis\/share|\.svg\b|hut\.svg|logo\.svg|avatar|favicon|genre\.png|language\.png|navigate_icon\.png|duration\.png|time\.png|calendar\.png|location\.png)/i
+    /(?:share_v\d|like_icon|interested|common\/icons|synopsis\/share|\.svg\b|hut\.svg|logo\.svg|avatar|favicon|touch_icons|apple-touch-icon|s3-build\/perm_|o2_assets|mstile|android-chrome|genre\.png|language\.png|navigate_icon\.png|duration\.png|time\.png|calendar\.png|location\.png)/i
   );
 }
 
@@ -643,6 +643,8 @@ export async function scrapeUrlMetadata(url: string): Promise<{
   if (lower.includes('district.in')) platform = 'district';
   else if (lower.includes('unstop.com')) platform = 'unstop';
   else if (lower.includes('bookmyshow.com')) platform = 'bookmyshow';
+  else if (lower.includes('eventbrite.')) platform = 'eventbrite';
+  else if (lower.includes('allevents.in')) platform = 'allevents';
   else if (lower.includes('insider.in') || lower.includes('paytm')) platform = 'insider';
   else if (lower.includes('lu.ma')) platform = 'luma';
   else if (lower.includes('instagram.com')) platform = 'instagram';
@@ -836,6 +838,25 @@ export async function scrapeUrlMetadata(url: string): Promise<{
   }
 
   // Step 4D: General OpenGraph / Markdown tags if still missing
+  if (!image) {
+    const ogImgMatch =
+      rawContent.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      rawContent.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+      rawContent.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+    if (ogImgMatch?.[1]) {
+      let candidate = ogImgMatch[1].replace(/&amp;/g, '&').trim();
+      if (candidate.includes('/_next/image?url=')) {
+        try {
+          const parsed = new URL(candidate);
+          const inner = parsed.searchParams.get('url');
+          if (inner) candidate = inner;
+        } catch {}
+      }
+      if (isValidEventPoster(candidate)) {
+        image = candidate;
+      }
+    }
+  }
   if (!image) {
     const allImages = Array.from(
       rawContent.matchAll(/(https?:\/\/[^\s"'<>()]+\.(?:jpg|jpeg|png|webp)[^\s"'<>()]*)/gi)
