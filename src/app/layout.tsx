@@ -29,7 +29,6 @@ import AutoLocationDetector from '@/components/location/AutoLocationDetector';
 import SmoothScroll from '@/components/common/SmoothScroll';
 import AmbientBackground from '@/components/common/AmbientBackground';
 import { ThemeProvider } from '@/components/common/ThemeContext';
-import SplashScreen from '@/components/common/SplashScreen';
 import ScrollResetManager from '@/components/common/ScrollResetManager';
 import PlatformTelemetry from '@/components/common/PlatformTelemetry';
 import GlobalToast from '@/components/common/GlobalToast';
@@ -252,7 +251,6 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#081426] text-[#F8FAFC] antialiased pb-16 md:pb-0 selection:bg-[#08B9F5] selection:text-white relative">
         <ThemeProvider>
           <ScrollResetManager />
-          <SplashScreen />
           <AmbientBackground />
           <SmoothScroll>
             <div className="relative z-10">

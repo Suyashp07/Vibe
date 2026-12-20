@@ -107,21 +107,7 @@ export default function AutoLocationDetector() {
       const checkStateAndPrompt = () => {
         if (localStorage.getItem('vibe_location_prompted') === 'true') return;
 
-        // 1. Is splash screen active?
-        const isSplashActive =
-          (window as any).__vibeSplashActive ||
-          (sessionStorage.getItem('vibe_seen_splash') !== '1' && document.getElementById('splash') !== null);
-
-        if (isSplashActive) {
-          const onSplashDone = () => {
-            window.removeEventListener('vibe:splash_completed', onSplashDone);
-            setTimeout(checkStateAndPrompt, 400);
-          };
-          window.addEventListener('vibe:splash_completed', onSplashDone);
-          return;
-        }
-
-        // 2. Is walkthrough active or required for a new user?
+        // Is walkthrough active or required for a new user?
         const isWalkthroughNeeded =
           window.location.pathname === '/' &&
           localStorage.getItem('vibe_walkthrough_hidden') !== '1';

@@ -195,22 +195,8 @@ export default function ProductWalkthrough() {
         setIsOpen(true);
       };
 
-      const isSplashActive = typeof window !== 'undefined' && (
-        (window as any).__vibeSplashActive ||
-        (sessionStorage.getItem('vibe_seen_splash') !== '1' && document.getElementById('splash') !== null)
-      );
-
-      if (isSplashActive) {
-        const onSplashDone = () => {
-          window.removeEventListener('vibe:splash_completed', onSplashDone);
-          setTimeout(startTour, 450);
-        };
-        window.addEventListener('vibe:splash_completed', onSplashDone);
-        return () => window.removeEventListener('vibe:splash_completed', onSplashDone);
-      } else {
-        const timer = setTimeout(startTour, AUTO_START_DELAY);
-        return () => clearTimeout(timer);
-      }
+      const timer = setTimeout(startTour, AUTO_START_DELAY);
+      return () => clearTimeout(timer);
     } else {
       if (typeof window !== 'undefined') {
         (window as any).__vibeWalkthroughActive = false;
