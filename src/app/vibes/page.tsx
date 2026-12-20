@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   Flame,
   MessageSquare,
   MessageCircle,
@@ -1287,7 +1288,7 @@ function VibesContent() {
         >
           <Filter className="w-3.5 h-3.5 text-[#0038A8] dark:text-sky-300" />
           <span>{selectedFilterLabel}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
         </button>
       </div>
 
@@ -1301,7 +1302,7 @@ function VibesContent() {
           title="Filter Category"
         >
           <span>{selectedFilterLabel}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-white/70" />
+          <ChevronRight className="w-3.5 h-3.5 text-white/70" />
         </button>
       </header>
 
