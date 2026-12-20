@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+  <title id="title">Vibe by Swaniki</title>
+  <desc id="desc">Vibe by Swaniki sunset festival logo</desc>
+  <defs>
+  <linearGradient id="ribbonLeft" x1="75" y1="87" x2="222" y2="268" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.48" stop-color="#FF6B35"/>
+    <stop offset="1" stop-color="#F43F8C"/>
+  </linearGradient>
+  <linearGradient id="ribbonRight" x1="330" y1="87" x2="222" y2="268" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FF6B6B"/>
+    <stop offset="0.5" stop-color="#E83E9B"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <linearGradient id="sunsetV" x1="78" y1="82" x2="320" y2="282" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.42" stop-color="#FF6B35"/>
+    <stop offset="0.72" stop-color="#F43F8C"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <radialGradient id="sunsetSun" cx="35%" cy="25%" r="80%">
+    <stop offset="0" stop-color="#FFE066"/>
+    <stop offset="0.55" stop-color="#FFB703"/>
+    <stop offset="1" stop-color="#FF7A18"/>
+  </radialGradient>
+  <linearGradient id="pulseV" x1="70" y1="82" x2="326" y2="292" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.38" stop-color="#FF6B35"/>
+    <stop offset="0.7" stop-color="#F43F8C"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <radialGradient id="energyDot" cx="30%" cy="25%" r="80%">
+    <stop offset="0" stop-color="#FFE066"/>
+    <stop offset="1" stop-color="#FF7A18"/>
+  </radialGradient>
+  <linearGradient id="iconBg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#172554"/>
+    <stop offset="0.55" stop-color="#0B1B3A"/>
+    <stop offset="1" stop-color="#081426"/>
+  </linearGradient>
+  <mask id="pulseCut" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="360">
+    <rect x="0" y="0" width="400" height="360" fill="white"/>
+    <path d="M255 164 L276 187 L261 204 L284 213 L266 239" fill="none" stroke="black" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+
+  </defs>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M75 87 C111 60 151 73 172 109 L222 268" stroke="url(#ribbonLeft)" stroke-width="58"/>
+    <path d="M330 87 C294 60 254 73 233 109 L222 268" stroke="url(#ribbonRight)" stroke-width="58"/>
+  </g>
+<g transform="translate(392.000 244.000) skewX(-7.000) scale(0.28000000 -0.28000000)" fill="#14213D" opacity="1"><path d="M229 0 14 660H190L335 135H349L494 660H668L453 0Z" transform="translate(0.000 0)"/><path d="M62 0V528H223V0ZM143 602Q97 602 72.5 621.5Q48 641 48 677Q48 715 72.5 734.5Q97 754 143 754Q190 754 214.5 734.5Q239 715 239 678Q239 641 214.5 621.5Q190 602 143 602Z" transform="translate(682.000 0)"/><path d="M396 -14Q346 -14 308.5 5.0Q271 24 247.5 62.0Q224 100 216 156H197L194 0H62V259V720H223V545Q223 521 219.5 494.5Q216 468 210.5 439.0Q205 410 199 377H222Q236 431 259.0 467.0Q282 503 316.5 521.5Q351 540 398 540Q464 540 512.5 506.0Q561 472 588.0 409.5Q615 347 615 260Q615 176 588.5 114.5Q562 53 513.0 19.5Q464 -14 396 -14ZM336 116Q369 116 394.0 134.5Q419 153 432.5 186.5Q446 220 446 265Q446 311 433.0 343.5Q420 376 396.5 394.0Q373 412 340 412Q318 412 299.5 404.0Q281 396 267.0 382.0Q253 368 243.0 350.5Q233 333 228.0 313.5Q223 294 223 275V254Q223 233 229.0 209.0Q235 185 248.5 164.0Q262 143 283.5 129.5Q305 116 336 116Z" transform="translate(968.000 0)"/><path d="M313 -14Q247 -14 195.0 3.5Q143 21 106.5 55.0Q70 89 51.0 139.0Q32 189 32 254Q32 317 50.5 370.0Q69 423 103.5 461.5Q138 500 188.5 521.0Q239 542 302 542Q366 542 414.5 521.5Q463 501 494.5 461.0Q526 421 541.0 363.5Q556 306 551 232L138 229V313L459 316L402 277Q409 327 396.0 358.5Q383 390 358.0 404.5Q333 419 304 419Q269 419 242.5 400.0Q216 381 201.0 345.0Q186 309 186 257Q186 175 221.5 138.0Q257 101 312 101Q339 101 357.0 108.5Q375 116 386.5 127.5Q398 139 404.5 153.0Q411 167 415 180L555 150Q547 113 529.5 83.0Q512 53 482.5 31.0Q453 9 411.5 -2.5Q370 -14 313 -14Z" transform="translate(1616.000 0)"/></g><g transform="translate(397.000 318.000) skewX(0.000) scale(0.02800000 -0.02800000)" fill="#64748B" opacity="1"><path d="M171.5 0V111H355Q404.25 111 431.75 140.875Q459.25 170.75 459.25 212Q459.25 239.75 446.875 262.875Q434.5 286 411.125 299.5Q387.75 313 355 313H171.5V422.5H340Q381.75 422.5 407.25 443.75Q432.75 465 432.75 507.25Q432.75 549.5 407.25 570.75Q381.75 592 340 592H171.5V703H356.25Q425.75 703 473.125 677.375Q520.5 651.75 544.5 610.375Q568.5 569 568.5 520Q568.5 459.75 532.125 416.25Q495.75 372.75 425.5 351.5L431.75 395.75Q509.5 373.75 552.25 323.25Q595 272.75 595 201.75Q595 145.75 567.375 100.125Q539.75 54.5 487.25 27.25Q434.75 0 360 0ZM71.75 0V703H207V0Z" transform="translate(0.000 0)"/><path d="M290 271.25 17.5 703H174.75L385.75 356.5H296.25L507.25 703H661.75L387.25 271.25ZM272.25 0V343.5H408.5V0Z" transform="translate(898.857 0)"/><path d="M275.5 -10.5Q190.5 -10.5 130.125 18.625Q69.75 47.75 21 105.75L110.75 195.5Q142.25 154.75 183.0 132.25Q223.75 109.75 282.5 109.75Q336.25 109.75 367.375 130.875Q398.5 152 398.5 189Q398.5 220.75 380.5 240.875Q362.5 261 333.0 274.75Q303.5 288.5 268.0 300.125Q232.5 311.75 197.125 326.875Q161.75 342 132.25 364.625Q102.75 387.25 84.75 422.625Q66.75 458 66.75 511.75Q66.75 575.5 97.875 620.625Q129 665.75 183.0 689.625Q237 713.5 305.25 713.5Q377 713.5 435.0 686.875Q493 660.25 529.75 617L439.75 527.25Q409 560.75 376.375 577.0Q343.75 593.25 302.5 593.25Q255.75 593.25 229.0 575.0Q202.25 556.75 202.25 523.25Q202.25 494 220.25 476.0Q238.25 458 267.75 445.125Q297.25 432.25 332.75 420.25Q368.25 408.25 403.625 392.875Q439 377.5 468.5 353.5Q498 329.5 516.0 292.25Q534 255 534 199.5Q534 101.75 464.75 45.625Q395.5 -10.5 275.5 -10.5Z" transform="translate(2308.571 0)"/><path d="M250 0 21.5 703H156L325.25 161.75H279.75L445.5 703H546.75L712.5 161.75H667.25L836.5 703H970.5L742 0H640.5L474 540.25H518L351.5 0Z" transform="translate(3145.429 0)"/><path d="M19.5 0 303.25 703H414.25L695.75 0H550.75L333 576.5H382.5L162 0ZM170 131.25V245.25H547.75V131.25Z" transform="translate(4405.286 0)"/><path d="M71.75 0V703H166.75L208 566.5V0ZM558 0 140.5 540 166.75 703 584.25 163ZM558 0 519.25 131.75V703H655.5V0Z" transform="translate(5388.143 0)"/><path d="M71.75 0V703H208V0Z" transform="translate(6383.000 0)"/><path d="M497 0 191.75 366.5 488.75 703H659.25L328.25 337.5V400.75L669.5 0ZM71.75 0V703H208V0Z" transform="translate(6930.857 0)"/><path d="M71.75 0V703H208V0Z" transform="translate(7886.714 0)"/></g>
+</svg>

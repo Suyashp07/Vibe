@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 35 350 300" role="img" aria-labelledby="title desc">
+  <title id="title">Vibe symbol</title>
+  <desc id="desc">Vibe by Swaniki sunset festival logo</desc>
+  <defs>
+  <linearGradient id="ribbonLeft" x1="75" y1="87" x2="222" y2="268" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.48" stop-color="#FF6B35"/>
+    <stop offset="1" stop-color="#F43F8C"/>
+  </linearGradient>
+  <linearGradient id="ribbonRight" x1="330" y1="87" x2="222" y2="268" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FF6B6B"/>
+    <stop offset="0.5" stop-color="#E83E9B"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <linearGradient id="sunsetV" x1="78" y1="82" x2="320" y2="282" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.42" stop-color="#FF6B35"/>
+    <stop offset="0.72" stop-color="#F43F8C"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <radialGradient id="sunsetSun" cx="35%" cy="25%" r="80%">
+    <stop offset="0" stop-color="#FFE066"/>
+    <stop offset="0.55" stop-color="#FFB703"/>
+    <stop offset="1" stop-color="#FF7A18"/>
+  </radialGradient>
+  <linearGradient id="pulseV" x1="70" y1="82" x2="326" y2="292" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFB703"/>
+    <stop offset="0.38" stop-color="#FF6B35"/>
+    <stop offset="0.7" stop-color="#F43F8C"/>
+    <stop offset="1" stop-color="#7C3AED"/>
+  </linearGradient>
+  <radialGradient id="energyDot" cx="30%" cy="25%" r="80%">
+    <stop offset="0" stop-color="#FFE066"/>
+    <stop offset="1" stop-color="#FF7A18"/>
+  </radialGradient>
+  <linearGradient id="iconBg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#172554"/>
+    <stop offset="0.55" stop-color="#0B1B3A"/>
+    <stop offset="1" stop-color="#081426"/>
+  </linearGradient>
+  <mask id="pulseCut" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="360">
+    <rect x="0" y="0" width="400" height="360" fill="white"/>
+    <path d="M255 164 L276 187 L261 204 L284 213 L266 239" fill="none" stroke="black" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+
+  </defs>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M75 87 C111 60 151 73 172 109 L222 268" stroke="url(#ribbonLeft)" stroke-width="58"/>
+    <path d="M330 87 C294 60 254 73 233 109 L222 268" stroke="url(#ribbonRight)" stroke-width="58"/>
+  </g>
+
+</svg>
