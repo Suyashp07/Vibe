@@ -71,16 +71,16 @@ export default function BrandLogo({
         <Image
           src="/logo.png"
           alt="Vibe"
-          width={180}
-          height={66}
+          width={240}
+          height={92}
           priority
           className={`${imgHeightClass} w-auto object-contain ${forceDark ? 'hidden' : 'dark:hidden'}`}
         />
         <Image
           src="/logo-dark.png"
           alt="Vibe"
-          width={180}
-          height={66}
+          width={240}
+          height={92}
           priority
           className={`${imgHeightClass} w-auto object-contain ${forceDark ? 'block' : 'hidden dark:block'}`}
         />

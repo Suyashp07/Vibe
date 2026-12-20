@@ -614,8 +614,8 @@ export function Splash() {
             alt="Vibe by Swaniki"
             className="splash-brand-logo splash-logo-dark"
             ref={darkLogoRef}
-            width={1034}
-            height={524}
+            width={2400}
+            height={918}
             loading="eager"
             decoding="sync"
           />
@@ -624,8 +624,8 @@ export function Splash() {
             alt="Vibe by Swaniki"
             className="splash-brand-logo splash-logo-light"
             ref={lightLogoRef}
-            width={1034}
-            height={524}
+            width={2400}
+            height={918}
             loading="eager"
             decoding="sync"
             style={{ opacity: 0 }}
