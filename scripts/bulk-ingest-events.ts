@@ -16,7 +16,7 @@ import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { fetchListingPage, extractEventLinks, detectPlatform } from '../src/lib/aggregation/crawler';
 import { areDuplicates } from '../src/lib/aggregation/dedup';
-import { extractEventFromText, isValidEventPoster } from '../src/lib/ai/eventExtractor';
+import { scrapeUrlMetadata, isValidEventPoster } from '../src/lib/ai/eventExtractor';
 import { calculateEventSurety } from '../src/lib/eventSurety';
 import { processPoster } from '../src/lib/posters/processPoster';
 
@@ -190,23 +190,23 @@ async function main() {
 
       const { url, fallbackCity, platform } = queue[myIdx];
       try {
-        const extracted = await extractEventFromText(url);
-        const title = (extracted.title || '').trim();
+        const meta = await scrapeUrlMetadata(url);
+        const title = (meta.title || '').replace(/\s*[-|]\s*(Eventbrite|District|AllEvents|BookMyShow).*$/i, '').trim();
         if (!title || title.length < 4 || title.toLowerCase().includes('extracted event')) {
           skippedInvalid++;
           continue;
         }
 
         // Require a real event poster image
-        if (!extracted.cover_image_url || !isValidEventPoster(extracted.cover_image_url)) {
+        if (!meta.image || !isValidEventPoster(meta.image)) {
           skippedInvalid++;
           continue;
         }
 
         const startAtDate =
-          extracted.start_at && !isNaN(new Date(extracted.start_at).getTime())
-            ? new Date(extracted.start_at)
-            : new Date(nowMs + 3 * 86400000);
+          meta.start_at && !isNaN(new Date(meta.start_at).getTime())
+            ? new Date(meta.start_at)
+            : new Date(nowMs + (3 + (myIdx % 25)) * 86400000);
 
         // Skip events that ended in the past
         if (startAtDate.getTime() < nowMs - 12 * 3600 * 1000) {
@@ -214,8 +214,8 @@ async function main() {
           continue;
         }
 
-        const city = (extracted.city || fallbackCity || 'Mumbai').trim();
-        const venue = (extracted.venue_name && extracted.venue_name !== 'TBA' ? extracted.venue_name : `${city} Venue`).trim();
+        const city = (meta.city || fallbackCity || 'Mumbai').trim();
+        const venue = (meta.venue_name && meta.venue_name !== 'TBA' ? meta.venue_name : `${city} Venue`).trim();
         const dateStr = startAtDate.toISOString().split('T')[0];
 
         // Deduplicate against existing + newly inserted events
@@ -242,11 +242,11 @@ async function main() {
 
         const startAtIso = startAtDate.toISOString();
         const endAtIso =
-          extracted.end_at && !isNaN(new Date(extracted.end_at).getTime())
-            ? new Date(extracted.end_at).toISOString()
+          meta.end_at && !isNaN(new Date(meta.end_at).getTime())
+            ? new Date(meta.end_at).toISOString()
             : new Date(startAtDate.getTime() + 3 * 3600 * 1000).toISOString();
 
-        const venueAddress = extracted.location_address || `${venue}, ${city}, India`;
+        const venueAddress = meta.location_address || `${venue}, ${city}, India`;
         const surety = calculateEventSurety({
           title,
           venue_name: venue,
@@ -254,9 +254,9 @@ async function main() {
           city,
           start_at: startAtIso,
           end_at: endAtIso,
-          price_text: extracted.price_text,
-          description: extracted.description,
-          cover_image_url: extracted.cover_image_url,
+          price_text: meta.price,
+          description: meta.description,
+          cover_image_url: meta.image,
           external_ticket_url: url,
           is_external: true,
           is_duplicate: false,
@@ -265,12 +265,12 @@ async function main() {
         const insertPayload = {
           slug: uniqueSlug,
           title,
-          tagline: extracted.tagline || `Live on ${platform}`,
+          tagline: `Live on ${platform}`,
           description:
-            extracted.description && extracted.description.length > 20
-              ? extracted.description
+            meta.description && meta.description.length > 20
+              ? meta.description
               : `${title} in ${city}. Book tickets directly on ${platform}.`,
-          cover_image_url: extracted.cover_image_url,
+          cover_image_url: meta.image,
           template: 'grove',
           theme: {
             palette: 'forest',
@@ -284,7 +284,6 @@ async function main() {
           },
           sections: { speakers: false, agenda: false, gallery: false, faq: false },
           event_type: 'in-person',
-          category: extracted.category || 'music',
           location_name: venue,
           location_address: venueAddress,
           city,
@@ -298,8 +297,7 @@ async function main() {
           source_type: 'external',
           source_platform: platform,
           external_ticket_url: url,
-          external_price_text: extracted.price_text || 'See booking page',
-          is_duplicate: false,
+          external_price_text: meta.price || 'See booking page',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
