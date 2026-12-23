@@ -6,6 +6,8 @@ import qrcodeTerminal from 'qrcode-terminal';
 import makeWASocket, { 
   DisconnectReason, 
   useMultiFileAuthState, 
+  fetchLatestWaWebVersion,
+  fetchLatestBaileysVersion,
   WASocket,
   proto,
   downloadMediaMessage
@@ -167,6 +169,28 @@ function scheduleSessionBackupToSupabase() {
   }, 4000);
 }
 
+let consecutive405Count = 0;
+
+async function resolveWhatsAppVersion(): Promise<[number, number, number] | undefined> {
+  try {
+    const wa = await fetchLatestWaWebVersion({});
+    if (wa?.version?.length === 3) {
+      return wa.version;
+    }
+  } catch (err: any) {
+    console.warn('[WhatsApp Bridge] fetchLatestWaWebVersion failed:', err?.message);
+  }
+  try {
+    const baileys = await fetchLatestBaileysVersion();
+    if (baileys?.version?.length === 3) {
+      return baileys.version;
+    }
+  } catch (err: any) {
+    console.warn('[WhatsApp Bridge] fetchLatestBaileysVersion failed:', err?.message);
+  }
+  return undefined;
+}
+
 async function startWhatsAppBridge() {
   if (!fs.existsSync(AUTH_DIR) || !fs.existsSync(path.join(AUTH_DIR, 'creds.json'))) {
     fs.mkdirSync(AUTH_DIR, { recursive: true });
@@ -174,8 +198,13 @@ async function startWhatsAppBridge() {
   }
 
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const version = await resolveWhatsAppVersion();
+  if (version) {
+    console.log(`[WhatsApp Bridge] Using WA Web version: ${version.join('.')}`);
+  }
 
   sock = makeWASocket({
+    ...(version ? { version } : {}),
     auth: state,
     logger: pino({ level: 'silent' }),
     printQRInTerminal: false,
@@ -184,7 +213,7 @@ async function startWhatsAppBridge() {
     keepAliveIntervalMs: 25_000, // Sends heartbeat every 25s to prevent WebSocket idle drops
     connectTimeoutMs: 60_000,
     defaultQueryTimeoutMs: 60_000,
-    browser: ['Vibe AI Studio', 'Chrome', '124.0.0.0'],
+    browser: ['Vibe AI Studio', 'Chrome', '131.0.0.0'],
   });
 
   sock.ev.on('creds.update', async () => {
@@ -208,14 +237,24 @@ async function startWhatsAppBridge() {
 
     if (connection === 'close') {
       const statusCode = (lastDisconnect?.error as any)?.output?.statusCode;
+      const errMsg = (lastDisconnect?.error as any)?.message || '';
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
       connectionState = 'disconnected';
       connectedPhone = null;
-      console.log(`[WhatsApp Bridge] Connection closed (code: ${statusCode}). Reconnecting: ${shouldReconnect}`);
+      console.log(`[WhatsApp Bridge] Connection closed (code: ${statusCode}${errMsg ? `, reason: ${errMsg}` : ''}). Reconnecting: ${shouldReconnect}`);
 
       if (shouldReconnect) {
-        setTimeout(startWhatsAppBridge, 5000);
+        if (statusCode === 405) {
+          consecutive405Count++;
+        } else {
+          consecutive405Count = 0;
+        }
+        const delayMs = statusCode === 405
+          ? Math.min(30_000, 5000 * Math.max(1, consecutive405Count))
+          : 5000;
+        setTimeout(startWhatsAppBridge, delayMs);
       } else {
+        consecutive405Count = 0;
         console.log('[WhatsApp Bridge] Device logged out. Deleting credentials and waiting for restart.');
         fs.rmSync(AUTH_DIR, { recursive: true, force: true });
         const supabase = getBridgeSupabase();
@@ -225,6 +264,7 @@ async function startWhatsAppBridge() {
         setTimeout(startWhatsAppBridge, 2000);
       }
     } else if (connection === 'open') {
+      consecutive405Count = 0;
       connectionState = 'connected';
       currentQrCode = null;
       const userJid = sock?.user?.id || '';
