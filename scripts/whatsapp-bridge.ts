@@ -3,9 +3,9 @@ import path from 'path';
 import fs from 'fs';
 import QRCode from 'qrcode';
 import qrcodeTerminal from 'qrcode-terminal';
-import makeWASocket, { 
-  DisconnectReason, 
-  useMultiFileAuthState, 
+import makeWASocket, {
+  DisconnectReason,
+  useMultiFileAuthState,
   fetchLatestWaWebVersion,
   fetchLatestBaileysVersion,
   WASocket,
@@ -165,7 +165,7 @@ let syncTimeout: NodeJS.Timeout | null = null;
 function scheduleSessionBackupToSupabase() {
   if (syncTimeout) clearTimeout(syncTimeout);
   syncTimeout = setTimeout(() => {
-    backupSessionNow().catch(() => {});
+    backupSessionNow().catch(() => { });
   }, 4000);
 }
 
@@ -259,7 +259,7 @@ async function startWhatsAppBridge() {
         fs.rmSync(AUTH_DIR, { recursive: true, force: true });
         const supabase = getBridgeSupabase();
         if (supabase) {
-          supabase.storage.from('whatsapp-session').remove(['session_bundle.json']).catch(() => {});
+          supabase.storage.from('whatsapp-session').remove(['session_bundle.json']).catch(() => { });
         }
         setTimeout(startWhatsAppBridge, 2000);
       }
@@ -275,7 +275,7 @@ async function startWhatsAppBridge() {
       console.log(`   Bridge listening on: http://localhost:${PORT}`);
       console.log(`   Webhook forwarding to: ${VIBE_WEBHOOK_URL}`);
       console.log('=============================================================\n');
-      backupSessionNow().catch(() => {});
+      backupSessionNow().catch(() => { });
     }
   });
 
@@ -325,12 +325,14 @@ async function startWhatsAppBridge() {
 
       // Unwrap all nested WhatsApp message envelopes (ephemeral, view-once, document-with-caption, interactive)
       let m: any = msg.message;
+      if (!m) continue;
       if (m.ephemeralMessage?.message) m = m.ephemeralMessage.message;
       if (m.viewOnceMessage?.message) m = m.viewOnceMessage.message;
       if (m.viewOnceMessageV2?.message) m = m.viewOnceMessageV2.message;
       if (m.documentWithCaptionMessage?.message) m = m.documentWithCaptionMessage.message;
       if (m.templateMessage?.hydratedTemplate) m = m.templateMessage.hydratedTemplate;
       if (m.interactiveMessage?.body) m = { conversation: m.interactiveMessage.body.text };
+      if (!m) continue;
 
       const messageContent =
         m.conversation ||
@@ -608,7 +610,7 @@ const server = http.createServer(async (req, res) => {
     fs.rmSync(AUTH_DIR, { recursive: true, force: true });
     const supabase = getBridgeSupabase();
     if (supabase) {
-      await supabase.storage.from('whatsapp-session').remove(['session_bundle.json']).catch(() => {});
+      await supabase.storage.from('whatsapp-session').remove(['session_bundle.json']).catch(() => { });
     }
     connectionState = 'disconnected';
     connectedPhone = null;
