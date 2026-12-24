@@ -10,6 +10,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // /newfrontend design system tokens (via CSS variables)
+        page: "var(--vibe-page)",
+        "brand-surface": "var(--vibe-brand-surface)",
+        "soft-circle": "var(--vibe-soft-circle)",
+        violet: {
+          DEFAULT: "var(--vibe-violet)",
+          hover: "var(--vibe-violet-hover)",
+        },
+        pink: "var(--vibe-pink)",
+        card: "var(--vibe-card)",
+        // Existing semantic aliases mapped to CSS variables
         vibe: {
           electric: '#08B9F5',
           royal: '#075CE5',
@@ -29,12 +40,13 @@ const config: Config = {
           light: "var(--accent-light)",
         },
         gold: {
-          DEFAULT: "var(--gold)",
+          DEFAULT: "var(--vibe-gold)",
           light: "var(--gold-light)",
         },
         ink: {
-          DEFAULT: "var(--ink)",
-          secondary: "var(--ink-secondary)",
+          DEFAULT: "var(--vibe-ink)",
+          hover: "var(--vibe-ink-hover)",
+          secondary: "var(--vibe-ink-secondary)",
           muted: "var(--ink-muted)",
         },
         surface: {
@@ -56,21 +68,36 @@ const config: Config = {
         },
       },
       fontFamily: {
-        brand: ["var(--font-bricolage)", "var(--font-outfit)", "Outfit", "-apple-system", "sans-serif"],
-        display: ["var(--font-bricolage)", "var(--font-outfit)", "Outfit", "-apple-system", "sans-serif"],
-        heading: ["var(--font-bricolage)", "var(--font-outfit)", "-apple-system", "sans-serif"],
-        tagline: ["var(--font-inter)", "Inter", "-apple-system", "sans-serif"],
-        sans: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        brand: ["var(--font-unbounded)", "Unbounded", "system-ui", "sans-serif"],
+        display: ["var(--font-unbounded)", "Unbounded", "system-ui", "sans-serif"],
+        heading: ["var(--font-unbounded)", "Unbounded", "system-ui", "sans-serif"],
+        logo: ["var(--font-unbounded)", "Unbounded", "system-ui", "sans-serif"],
+        tagline: ["var(--font-figtree)", "Figtree", "system-ui", "sans-serif"],
+        sans: ["var(--font-figtree)", "Figtree", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        btn: "12px",
-        input: "10px",
-        card: "20px",
+        btn: "9999px",
+        input: "16px",
+        card: "28px",
+        "card-lg": "32px",
+        "card-sm": "24px",
+        sticker: "14px",
+        sheet: "28px",
       },
       boxShadow: {
-        card: "0 1px 3px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.03)",
-        elevated: "0 12px 32px rgba(0,0,0,0.08)",
-        hover: "0 14px 36px rgba(0,0,0,0.12)",
+        card: "var(--vibe-shadow-card)",
+        hero: "var(--vibe-shadow-hero)",
+        sticker: "var(--vibe-shadow-sticker)",
+        sheet: "var(--vibe-shadow-sheet)",
+        toast: "var(--vibe-shadow-toast)",
+        "btn-primary": "var(--vibe-shadow-btn-primary)",
+        "btn-violet": "var(--vibe-shadow-btn-violet)",
+        "btn-white": "var(--vibe-shadow-btn-white)",
+        "nav-pill": "var(--vibe-shadow-nav-pill)",
+        "bottom-nav": "var(--vibe-shadow-bottom-nav)",
+        "reels-nav": "var(--vibe-shadow-reels-nav)",
+        elevated: "var(--vibe-shadow-sheet)",
+        hover: "var(--vibe-shadow-hero)",
       },
     },
   },
