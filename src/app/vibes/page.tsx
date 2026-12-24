@@ -54,7 +54,7 @@ import VibeCommentsModal from '@/components/vibes/VibeCommentsModal';
 import VibeDetailsModal from '@/components/vibes/VibeDetailsModal';
 import StructuredDescription from '@/components/vibes/StructuredDescription';
 import ThemeToggle from '@/components/common/ThemeToggle';
-import Navbar from '@/components/common/Navbar';
+import { VibeNavbar } from '@/components/vibe';
 import LocationModal from '@/components/location/LocationModal';
 import { isUserUploadedPoster } from '@/lib/posterUtils';
 
@@ -1261,10 +1261,10 @@ function VibesContent() {
 
   return (
     <div
-      className="vibe-instant-container h-[100dvh] md:min-h-screen w-full bg-[#F4F7FB] dark:bg-[#081426] text-slate-900 dark:text-white flex flex-col justify-between transition-colors duration-200 relative overflow-hidden md:overflow-x-hidden"
+      className="vibe-instant-container h-[100dvh] md:min-h-screen w-full bg-page text-ink flex flex-col justify-between transition-colors duration-200 relative overflow-hidden md:overflow-x-hidden"
     >
-      {/* Global Site Navbar (Top header on desktop, Bottom nav bar on mobile) */}
-      <Navbar hideTopOnMobile />
+      {/* Global Site Navbar (Top header on desktop, Floating dark pill nav on mobile) */}
+      <VibeNavbar isReelsMode />
 
       {/* Toast Notification */}
       {toastMessage && (
@@ -1280,15 +1280,15 @@ function VibesContent() {
       </div>
 
       {/* Desktop Filter Bar (aligned to far left under the site logo) */}
-      <div className="hidden md:flex w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-3 pb-1 items-center justify-start z-30 shrink-0">
+      <div className="hidden md:flex w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-20 pb-1 items-center justify-start z-30 shrink-0">
         <button
           type="button"
           onClick={() => setFilterOpen(true)}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#0D1D35] hover:bg-slate-50 dark:hover:bg-white/10 border border-slate-200/90 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-white shadow-xs transition-colors cursor-pointer"
+          className="vibe-focus flex items-center gap-2 px-4 py-2 rounded-full bg-card hover:bg-soft-circle border border-brand-surface text-xs font-semibold text-ink shadow-nav-pill transition-colors cursor-pointer"
         >
-          <Filter className="w-3.5 h-3.5 text-[#0038A8] dark:text-sky-300" />
+          <Filter className="w-3.5 h-3.5 text-violet" />
           <span>{selectedFilterLabel}</span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
+          <ChevronRight className="w-3.5 h-3.5 text-ink-secondary" />
         </button>
       </div>
 
@@ -1616,11 +1616,10 @@ function VibesContent() {
                     return (
                       <button
                         onClick={() => openQuickJoin(currentVibe)}
-                        className="vibe-join-btn flex-1 py-3.5 px-6 rounded-2xl bg-[#0038A8] hover:bg-[#173DAA] active:scale-[0.98] text-xs sm:text-sm font-bold transition-all shadow-lg shadow-blue-900/25 flex items-center justify-center gap-2 cursor-pointer"
-                        style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
+                        className="vibe-join-btn flex-1 py-3.5 px-6 rounded-full bg-violet hover:bg-violet-hover active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all shadow-btn-violet flex items-center justify-center gap-2 cursor-pointer text-white"
                       >
-                        <Zap className="w-4 h-4 fill-white text-white" style={{ color: '#FFFFFF', stroke: '#FFFFFF', fill: '#FFFFFF' }} />
-                        <span className="vibe-join-text font-bold" style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}>Join now</span>
+                        <Zap className="w-4 h-4 fill-white text-white" />
+                        <span className="vibe-join-text font-semibold text-white">Join now</span>
                       </button>
                     );
                   })()}
