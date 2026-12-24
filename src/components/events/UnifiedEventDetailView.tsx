@@ -25,6 +25,7 @@ import {
   BottomSheet,
   Button,
   ConfettiBurst,
+  FloatingInviteChip,
   StatusPill,
 } from '@/components/vibe';
 
@@ -41,7 +42,7 @@ function ResponsiveEventPoster({ src, title }: { src?: string; title: string }) 
 
   if (!currentSrc || hasError) {
     return (
-      <div className="flex items-center justify-center h-full bg-violet text-white text-xs font-semibold">
+      <div className="flex items-center justify-center h-full bg-violet text-white text-sm font-semibold">
         {title}
       </div>
     );
@@ -175,19 +176,22 @@ export default function UnifiedEventDetailView({ event }: { event: EventItem }) 
   }, [event.id]);
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-6 pt-5 pb-28 md:pb-16 space-y-6 font-sans text-ink">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-3">
+    <section
+      className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-28 md:pb-16 space-y-6 font-sans text-ink"
+      data-testid="event-detail-view"
+    >
+      {/* Top Action Row */}
+      <div className="flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="vibe-focus min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-ink"
+          className="vibe-focus min-h-[44px] px-3 -ml-2 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:bg-soft-circle transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back to Discover</span>
+          <span>Back</span>
         </Link>
 
-        <Button variant="secondary" size="sm" onClick={() => setShowShareModal(true)}>
-          <Share2 className="w-4 h-4 text-violet" aria-hidden="true" />
+        <Button variant="violet" size="sm" onClick={() => setShowShareModal(true)}>
+          <Share2 className="w-4 h-4" aria-hidden="true" />
           <span>Share</span>
         </Button>
       </div>
@@ -199,87 +203,79 @@ export default function UnifiedEventDetailView({ event }: { event: EventItem }) 
         />
       ) : null}
 
-      {/* Main 2-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-        {/* Left Column */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="relative aspect-[16/10] w-full rounded-card sm:rounded-card-lg overflow-hidden bg-ink vibe-shadow-card">
-            <ResponsiveEventPoster src={event.cover_image_url} title={event.title} />
+      {/* Full-Width Hero Banner matching /newfrontend EventDetailScreen */}
+      <div className="space-y-5">
+        <div className="vibe-shadow-card relative rounded-card sm:rounded-card-lg overflow-hidden bg-ink aspect-[16/10] sm:aspect-[21/9]">
+          <ResponsiveEventPoster src={event.cover_image_url} title={event.title} />
 
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none z-20">
-              {isPendingReview ? (
-                <StatusPill tone="gold">
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Under Review</span>
-                </StatusPill>
-              ) : isExplicitlyPrivate ? (
-                <StatusPill tone="dark">
-                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Private Invite</span>
-                </StatusPill>
-              ) : (
-                <StatusPill tone="white">{categoryName}</StatusPill>
-              )}
+          <div className="hidden sm:flex absolute left-5 top-5 flex-wrap gap-2 z-20">
+            <FloatingInviteChip
+              text={`${categoryName} · ${dateText}`}
+              tone="white"
+            />
+            {isPendingReview ? (
+              <StatusPill tone="gold">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Under Review</span>
+              </StatusPill>
+            ) : isExplicitlyPrivate ? (
+              <StatusPill tone="dark">
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Private Invite</span>
+              </StatusPill>
+            ) : null}
+            {isExternal ? <StatusPill tone="dark">via {displayPlatform}</StatusPill> : null}
+          </div>
+        </div>
 
-              {isExternal ? (
-                <StatusPill tone="dark">via {displayPlatform}</StatusPill>
-              ) : null}
-            </div>
+        {/* Title Summary Block */}
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2 flex-wrap sm:hidden">
+            <StatusPill tone="white">{categoryName}</StatusPill>
+            {isExternal ? <StatusPill tone="dark">via {displayPlatform}</StatusPill> : null}
           </div>
 
-          {/* Title & Host */}
-          <div className="space-y-3">
-            <p className="text-xs font-semibold text-violet">
-              {categoryName} · {cityName}
+          <h1 className="font-display text-2xl sm:text-4xl text-ink leading-[1.08] text-balance">
+            {event.title}
+          </h1>
+
+          <p className="text-sm sm:text-base font-semibold text-violet">
+            {dateText} · {venueTitle}, {cityName}
+          </p>
+
+          {event.tagline ? (
+            <p className="text-sm sm:text-base text-ink-secondary leading-snug max-w-2xl">
+              {event.tagline}
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl text-ink leading-[1.1] text-balance">
-              {event.title}
-            </h1>
-            {event.tagline ? (
-              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-                {event.tagline}
-              </p>
-            ) : null}
+          ) : null}
+        </div>
+      </div>
 
-            {event.organizer_name ? (
-              <div className="pt-1 flex items-center gap-3">
-                <AvatarCircle
-                  name={event.organizer_name}
-                  src={event.organizer_logo}
-                  sizeClass="w-9 h-9"
-                />
-                <div className="text-xs">
-                  <span className="text-ink-secondary">Hosted by </span>
-                  <span className="font-semibold text-ink">{event.organizer_name}</span>
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          {/* When & Where Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="vibe-surface-paper rounded-card-sm p-4 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-full bg-soft-circle text-violet flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
-                  When
-                </p>
-                <p className="text-sm font-semibold text-ink mt-0.5">{dateText}</p>
+      {/* 2-Column Grid: Unified White Details Card (7 cols) + Sticky Lavender RSVP Card (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        {/* Left: Single Unified White Paper Card */}
+        <div className="lg:col-span-7 vibe-surface-paper rounded-card sm:rounded-card-lg p-6 sm:p-8 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-page flex items-center justify-center shrink-0">
+                <Calendar className="w-5 h-5 text-violet" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-ink-secondary">When</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink">{dateText}</p>
                 <p className="text-xs text-ink-secondary">{tzText}</p>
               </div>
             </div>
 
-            <div className="vibe-surface-paper rounded-card-sm p-4 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-full bg-soft-circle text-violet flex items-center justify-center shrink-0">
-                <MapPin className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
-                  Where
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-page flex items-center justify-center shrink-0">
+                <MapPin className="w-5 h-5 text-violet" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-ink-secondary">Where</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink">
+                  {venueTitle}, {cityName}
                 </p>
-                <p className="text-sm font-semibold text-ink truncate mt-0.5">{venueTitle}</p>
                 {event.event_type !== 'online' ? (
                   <a
                     href={mapsUrl}
@@ -295,8 +291,31 @@ export default function UnifiedEventDetailView({ event }: { event: EventItem }) 
             </div>
           </div>
 
-          {/* About */}
-          <div className="vibe-surface-paper rounded-card p-6 space-y-2.5">
+          {event.organizer_name ? (
+            <div className="pt-5 border-t border-soft-circle flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-3">
+                <AvatarCircle
+                  name={event.organizer_name}
+                  src={event.organizer_logo}
+                  sizeClass="w-11 h-11"
+                  borderClass="border-2 border-brand-surface"
+                />
+                <div>
+                  <p className="text-xs font-semibold text-ink-secondary">Hosted by</p>
+                  <p className="text-sm font-semibold text-ink">
+                    {event.organizer_name}{' '}
+                    {event.organizer_handle ? (
+                      <span className="text-xs font-normal text-ink-secondary">
+                        (@{event.organizer_handle})
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="pt-5 border-t border-soft-circle space-y-2">
             <h2 className="font-display text-lg text-ink">About this event</h2>
             <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-line">
               {event.description || 'Details for this experience will be updated soon.'}
@@ -304,80 +323,78 @@ export default function UnifiedEventDetailView({ event }: { event: EventItem }) 
           </div>
         </div>
 
-        {/* Right Column: Lavender RSVP / Ticket Card */}
-        <div className="lg:col-span-5">
-          <div className="relative vibe-surface-lavender rounded-card p-6 sm:p-8 sticky top-24 space-y-5">
-            <ConfettiBurst burstKey={confettiKey} />
+        {/* Right: Sticky Lavender RSVP Panel */}
+        <aside className="lg:col-span-5 relative vibe-surface-lavender rounded-card sm:rounded-card-lg p-6 sm:p-8 lg:sticky lg:top-24 space-y-5">
+          <ConfettiBurst burstKey={confettiKey} />
 
-            <div className="flex items-center justify-between">
-              <StatusPill tone="white">
-                {isExternal ? 'Official Ticketing' : 'Spots available'}
-              </StatusPill>
-              <Ticket className="w-5 h-5 text-violet" aria-hidden="true" />
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="font-display text-2xl text-ink leading-tight">
-                {isExternal ? 'Book your spot' : 'Your spot is waiting.'}
-              </h2>
-              <p className="text-xs sm:text-sm text-ink/80">
-                {isExternal
-                  ? `Tickets are managed directly on ${displayPlatform}.`
-                  : 'Instant RSVP confirmation with verified QR pass.'}
-              </p>
-            </div>
-
-            <div>
-              <span className="font-display text-3xl text-ink">
-                {event.external_price_text || (isExternal ? 'Official Tickets' : 'Free RSVP')}
-              </span>
-            </div>
-
-            {isExternal && normalizedTicketUrl ? (
-              <a
-                href={normalizedTicketUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block"
-              >
-                <Button variant="primary" size="lg" fullWidth>
-                  <span>Book on {displayPlatform}</span>
-                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </Button>
-              </a>
-            ) : confirmedRsvp ? (
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                onClick={() => setShowRsvpModal(true)}
-              >
-                <CheckCircle2 className="w-4 h-4 text-gold" aria-hidden="true" />
-                <span>View Your Confirmed Pass</span>
-              </Button>
-            ) : (
-              <Button
-                variant="violet"
-                size="lg"
-                fullWidth
-                onClick={() => setShowRsvpModal(true)}
-              >
-                <span>Reserve your spot</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Button>
-            )}
-
-            <Button
-              variant="white"
-              size="md"
-              fullWidth
-              onClick={() => setShowShareModal(true)}
-            >
-              <Share2 className="w-4 h-4 text-violet" aria-hidden="true" />
-              <span>Invite friends</span>
-            </Button>
+          <div className="flex items-center justify-between">
+            <StatusPill tone="white">
+              {isExternal ? 'Official Ticketing' : 'Spots available'}
+            </StatusPill>
+            <Ticket className="w-5 h-5 text-violet" aria-hidden="true" />
           </div>
-        </div>
+
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl text-ink leading-tight">
+              {isExternal ? 'Book your spot' : 'Your spot is waiting.'}
+            </h2>
+            <p className="text-xs sm:text-sm text-ink/80">
+              {isExternal
+                ? `Tickets are managed directly on ${displayPlatform}.`
+                : 'Instant RSVP confirmation with verified QR pass.'}
+            </p>
+          </div>
+
+          <div>
+            <span className="font-display text-3xl text-ink">
+              {event.external_price_text || (isExternal ? 'Official Tickets' : 'Free RSVP')}
+            </span>
+          </div>
+
+          {isExternal && normalizedTicketUrl ? (
+            <a
+              href={normalizedTicketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block"
+            >
+              <Button variant="primary" size="lg" fullWidth>
+                <span>Book on {displayPlatform}</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            </a>
+          ) : confirmedRsvp ? (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              onClick={() => setShowRsvpModal(true)}
+            >
+              <CheckCircle2 className="w-4 h-4 text-gold" aria-hidden="true" />
+              <span>View Your Confirmed Pass</span>
+            </Button>
+          ) : (
+            <Button
+              variant="violet"
+              size="lg"
+              fullWidth
+              onClick={() => setShowRsvpModal(true)}
+            >
+              <span>Reserve your spot</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          )}
+
+          <Button
+            variant="white"
+            size="md"
+            fullWidth
+            onClick={() => setShowShareModal(true)}
+          >
+            <Share2 className="w-4 h-4 text-violet" aria-hidden="true" />
+            <span>Invite friends</span>
+          </Button>
+        </aside>
       </div>
 
       {/* RSVP BottomSheet */}
@@ -403,6 +420,6 @@ export default function UnifiedEventDetailView({ event }: { event: EventItem }) 
         onClose={() => setShowShareModal(false)}
         event={event}
       />
-    </div>
+    </section>
   );
 }
