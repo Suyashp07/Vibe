@@ -3,30 +3,21 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import Image from 'next/image';
+import { ArrowRight, Calendar, MapPin, Search, X } from 'lucide-react';
 import {
-  Search,
-  MapPin,
-  Calendar,
-  X,
-  RotateCcw,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Zap,
-  FilterX,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import EventHero from '@/components/events/EventHero';
-import EventCard from '@/components/ui/EventCard';
-import MomentsWall from '@/components/events/MomentsWall';
-import MostLovedSection, {
   MOST_LOVED_CATEGORIES,
   ALL_EXPLORE_CATEGORIES,
   MostLovedCategory,
 } from '@/components/events/MostLovedSection';
 import {
+  BearEmptyState,
+  Button,
+  VibeEventCard,
+  VibeEventCardSkeleton,
+} from '@/components/vibe';
+import {
   getUserCity,
+  setUserLocation,
   getUserCoords,
   getCityCoordinates,
   calculateDistanceKm,
@@ -43,9 +34,6 @@ import {
 } from '@/lib/store';
 import { EventItem } from '@/types';
 
-// =============================================================================
-// DATE FILTER CONFIG
-// =============================================================================
 export const DATE_FILTER_OPTIONS = [
   { id: 'anytime', label: 'Anytime' },
   { id: 'today', label: 'Today' },
@@ -55,33 +43,42 @@ export const DATE_FILTER_OPTIONS = [
 
 export type DateFilterType = (typeof DATE_FILTER_OPTIONS)[number]['id'];
 
-export const DATE_FILTER_LABELS: Record<string, string> = {
-  anytime: 'Anytime',
-  today: 'Today',
-  weekend: 'This weekend',
-  month: 'This month',
-};
+const CITY_SHOWCASE: { city: string; label: string; photo: string }[] = [
+  { city: 'All India', label: 'All cities', photo: '/assets/vibe-covers/terrace_cheers_goa_1797928433548.jpg' },
+  { city: 'Mumbai', label: 'Mumbai', photo: '/assets/vibe-covers/party_dancing_mumbai_1797928431327.jpg' },
+  { city: 'Bengaluru', label: 'Bengaluru', photo: '/assets/vibe-covers/rooftop_dinner_bangalore_1797928431923.jpg' },
+  { city: 'New Delhi', label: 'New Delhi', photo: '/assets/vibe-covers/house_party_delhi_1797928434305.jpg' },
+  { city: 'Goa', label: 'Goa', photo: '/assets/vibe-covers/live_gig_indie_1797928432758.jpg' },
+  { city: 'Pune', label: 'Pune', photo: '/assets/vibe-covers/vinyl_dj_night_1797928436164.jpg' },
+];
 
 interface EventWithDistance extends EventItem {
   distanceKm?: number | null;
 }
 
-function formatSpotlightDate(startAt?: string) {
-  if (!startAt) return 'THU, 15 OCT • 7:00 PM';
+function formatHeroWhen(startAt?: string): string {
+  if (!startAt) return 'Upcoming';
   try {
     const d = new Date(startAt);
-    if (isNaN(d.getTime())) return 'THU, 15 OCT • 7:00 PM';
-    const weekday = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short' }).toUpperCase();
-    const day = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric' });
-    const month = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short' }).toUpperCase();
-    const time = d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
-    return `${weekday}, ${day} ${month} • ${time}`;
+    if (isNaN(d.getTime())) return 'Upcoming';
+    const day = d.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    const time = d.toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+    return `${day}, ${time.toLowerCase()}`;
   } catch {
-    return 'THU, 15 OCT • 7:00 PM';
+    return 'Upcoming';
   }
 }
 
-// Helper to determine if an event falls into the selected timeframe
 function matchesDateFilter(eventDateStr: string | undefined, filter: string): boolean {
   if (filter === 'anytime') return true;
   if (!eventDateStr) return false;
@@ -97,16 +94,14 @@ function matchesDateFilter(eventDateStr: string | undefined, filter: string): bo
   }
 
   if (filter === 'weekend') {
-    const currentDay = now.getDay(); // 0 = Sun, 5 = Fri, 6 = Sat
+    const currentDay = now.getDay();
     const weekendStart = new Date(todayStart);
 
     if (currentDay === 0 || currentDay === 6) {
-      // Already the weekend -> match from today
+      // Already weekend
     } else if (currentDay === 5) {
-      // Friday: match from Friday 4 PM onwards
       weekendStart.setHours(16, 0, 0, 0);
     } else {
-      // Mon - Thu: Jump to upcoming Friday 4 PM
       const daysUntilFriday = 5 - currentDay;
       weekendStart.setDate(weekendStart.getDate() + daysUntilFriday);
       weekendStart.setHours(16, 0, 0, 0);
@@ -128,7 +123,6 @@ function matchesDateFilter(eventDateStr: string | undefined, filter: string): bo
   return true;
 }
 
-// Helper for multi-category matching against all explore categories
 function matchesCategoryFilter(
   event: EventItem,
   selectedCategoryIds: string[],
@@ -154,14 +148,12 @@ function matchesCategoryFilter(
       return eCategory.includes(catId.toLowerCase()) || eText.includes(catId.toLowerCase());
     }
 
-    // 1. Direct keywords match
     if (catObj.keywords && catObj.keywords.length > 0) {
       if (catObj.keywords.some((kw) => eText.includes(kw.toLowerCase()))) {
         return true;
       }
     }
 
-    // 2. CategoryFilter match
     if (catObj.categoryFilter && catObj.categoryFilter !== 'All') {
       const cf = catObj.categoryFilter.toLowerCase();
       if (eCategory.includes(cf) || eText.includes(cf)) {
@@ -169,49 +161,34 @@ function matchesCategoryFilter(
       }
     }
 
-    // 3. Kids / Family specific
-    if (catId === 'kids') {
-      if (
-        (event.theme?.flash_tags || []).some((t) => t.toLowerCase().includes('kid') || t.toLowerCase().includes('family')) ||
-        (Array.isArray((event as any).theme_tags) && (event as any).theme_tags.some((t: string) => t.toLowerCase().includes('kid') || t.toLowerCase().includes('family'))) ||
-        eText.includes('kid') ||
-        eText.includes('family')
-      ) {
-        return true;
-      }
-    }
-
-    // 4. Exact or partial category name match
     const lowerName = catObj.name.toLowerCase();
-    if (eCategory.includes(lowerName) || eText.includes(lowerName)) {
-      return true;
-    }
-
-    return false;
+    return eCategory.includes(lowerName) || eText.includes(lowerName);
   });
 }
 
 export default function WhatsOnFeed() {
   const searchParams = useSearchParams();
-
-  // URL search params sync
   const queryParam = searchParams.get('q') || searchParams.get('search') || '';
   const rawCatParam = searchParams.get('category') || '';
   const whenParam = searchParams.get('when') || 'anytime';
+  const focusSearchParam = searchParams.get('focusSearch');
 
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [userCity, setUserCity] = useState<string>('All India');
+  const [loading, setLoading] = useState(true);
+  const [userCity, setUserCityState] = useState<string>('All India');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
-  // Single Source of Truth for state
   const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
     if (!rawCatParam) return [];
     const lower = rawCatParam.toLowerCase();
-    const matched = ALL_EXPLORE_CATEGORIES.find((c) => c.id.toLowerCase() === lower || c.name.toLowerCase().includes(lower));
+    const matched = ALL_EXPLORE_CATEGORIES.find(
+      (c) => c.id.toLowerCase() === lower || c.name.toLowerCase().includes(lower)
+    );
     return matched ? [matched.id] : [];
   });
 
-  const [dateFilter, setDateFilter] = useState<'anytime' | 'today' | 'weekend' | 'month'>(() => {
+  const [dateFilter, setDateFilter] = useState<DateFilterType>(() => {
     if (whenParam === 'today' || whenParam === 'weekend' || whenParam === 'month') {
       return whenParam;
     }
@@ -221,7 +198,12 @@ export default function WhatsOnFeed() {
   const [searchQuery, setSearchQuery] = useState(queryParam);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Shortcut key listener (Cmd+K / Ctrl+K) to focus search
+  useEffect(() => {
+    if (focusSearchParam === '1') {
+      searchInputRef.current?.focus();
+    }
+  }, [focusSearchParam]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -233,14 +215,13 @@ export default function WhatsOnFeed() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Sync external search query if URL changes
   useEffect(() => {
     if (queryParam) setSearchQuery(queryParam);
   }, [queryParam]);
 
-  // Load events
   useEffect(() => {
     setEvents(getPublicEvents());
+    setLoading(false);
 
     Promise.all([syncEventsWithSupabase(), syncDatePollsWithSupabase()])
       .then(() => {
@@ -248,18 +229,15 @@ export default function WhatsOnFeed() {
       })
       .catch(() => {});
 
-    const update = () => {
-      setEvents(getPublicEvents());
-    };
+    const update = () => setEvents(getPublicEvents());
     const unsub = subscribeToStore(update);
     return () => unsub();
   }, []);
 
-  // Listen for user location changes
   useEffect(() => {
     const syncLocation = () => {
       const city = getUserCity() || 'All India';
-      setUserCity(city);
+      setUserCityState(city);
       const coords = getUserCoords() || (city !== 'All India' ? getCityCoordinates(city) : null);
       setUserCoords(coords);
     };
@@ -269,64 +247,15 @@ export default function WhatsOnFeed() {
     return () => window.removeEventListener('vibe:location_changed', syncLocation);
   }, []);
 
-  // Filter public live events ONLY, excluding internal flash vibes
+  const handleSelectCityChip = useCallback((city: string) => {
+    setUserLocation(city);
+    setUserCityState(city);
+  }, []);
+
   const publicLiveEvents = useMemo(() => {
     return events.filter((e) => isPublicLiveEvent(e) && !isFlashVibeEvent(e));
   }, [events]);
 
-  // Dynamic host categories aggregated from events
-  const dynamicHostCategories = useMemo(() => {
-    const presetNames = new Set(ALL_EXPLORE_CATEGORIES.map((c) => c.name.toLowerCase()));
-    presetNames.add('all');
-
-    const customItems: MostLovedCategory[] = [];
-
-    events.forEach((e) => {
-      if (e.category && typeof e.category === 'string') {
-        const raw = e.category.trim();
-        const lower = raw.toLowerCase();
-        if (raw && !presetNames.has(lower)) {
-          presetNames.add(lower);
-          customItems.push({
-            id: `host-${lower.replace(/\s+/g, '-')}`,
-            name: raw,
-            alt: raw,
-            isCustom: true,
-            keywords: [lower],
-          });
-        }
-      }
-
-      if (e.theme && Array.isArray(e.theme.flash_tags)) {
-        e.theme.flash_tags.forEach((tag) => {
-          if (tag && typeof tag === 'string') {
-            const rawTag = tag.trim();
-            const lowerTag = rawTag.toLowerCase();
-            if (rawTag.length >= 3 && rawTag.length <= 24 && !presetNames.has(lowerTag) && !lowerTag.includes('vibe')) {
-              if (['meetup', 'jam', 'league', 'dance', 'hackathon', 'gaming', 'poetry', 'books', 'cycling', 'running'].some((w) => lowerTag.includes(w))) {
-                presetNames.add(lowerTag);
-                customItems.push({
-                  id: `host-tag-${lowerTag.replace(/\s+/g, '-')}`,
-                  name: rawTag,
-                  alt: rawTag,
-                  isCustom: true,
-                  keywords: [lowerTag],
-                });
-              }
-            }
-          }
-        });
-      }
-    });
-
-    return customItems;
-  }, [events]);
-
-  const allCategoriesList = useMemo(() => {
-    return [...ALL_EXPLORE_CATEGORIES, ...dynamicHostCategories];
-  }, [dynamicHostCategories]);
-
-  // Calculate distance for each public event from active location
   const eventsWithDistance: EventWithDistance[] = useMemo(() => {
     const effectiveCoords =
       userCoords ||
@@ -342,7 +271,6 @@ export default function WhatsOnFeed() {
       if (isSameCity && effectiveCoords) {
         let eventLat = e.location_lat;
         let eventLng = e.location_lng;
-
         if (!eventLat || !eventLng) {
           const resolved = getCityCoordinates(e.city);
           if (resolved) {
@@ -350,89 +278,18 @@ export default function WhatsOnFeed() {
             eventLng = resolved.lng;
           }
         }
-
         if (eventLat && eventLng) {
-          const dist = calculateDistanceKm(
-            effectiveCoords.lat,
-            effectiveCoords.lng,
-            eventLat,
-            eventLng
-          );
-          return { ...e, distanceKm: dist };
+          return {
+            ...e,
+            distanceKm: calculateDistanceKm(effectiveCoords.lat, effectiveCoords.lng, eventLat, eventLng),
+          };
         }
-
         return { ...e, distanceKm: 0 };
       }
-
       return { ...e, distanceKm: null };
     });
   }, [publicLiveEvents, userCoords, userCity]);
 
-  // 1. Toggle category from category card
-  // Clicking an unselected card filters to it; clicking the same card again deselects and returns to All
-  const handleToggleCategory = useCallback((catId: string) => {
-    setSelectedCategories((prev) => {
-      if (prev.length === 1 && prev[0] === catId) {
-        return [];
-      }
-      if (prev.includes(catId)) {
-        return prev.filter((id) => id !== catId);
-      }
-      return [catId];
-    });
-
-    const feedElem = document.getElementById('whats-on-feed');
-    if (feedElem) {
-      feedElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
-
-  // 2. "All events" pill click resets all filters (both category and date)
-  const handleResetToAll = useCallback(() => {
-    setSelectedCategories([]);
-    setDateFilter('anytime');
-    setSearchQuery('');
-  }, []);
-
-  // 3. Apply filters from modal
-  const handleApplyFilters = useCallback((categories: string[], when: string) => {
-    setSelectedCategories(categories);
-    setDateFilter(when as 'anytime' | 'today' | 'weekend' | 'month');
-
-    const feedElem = document.getElementById('whats-on-feed');
-    if (feedElem) {
-      feedElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
-
-  // 4. Remove single category tag from status line
-  const handleRemoveCategoryTag = useCallback((catId: string) => {
-    setSelectedCategories((prev) => prev.filter((id) => id !== catId));
-  }, []);
-
-  // Handle tag click directly from event card
-  const handleTagClick = useCallback((tag: string, type: 'mood' | 'category' | 'source') => {
-    if (type === 'category') {
-      const lower = tag.toLowerCase();
-      const matched = allCategoriesList.find(
-        (c) => c.name.toLowerCase() === lower || c.id.toLowerCase() === lower || (c.keywords && c.keywords.some((k) => k.toLowerCase() === lower))
-      );
-      if (matched) {
-        setSelectedCategories([matched.id]);
-      } else {
-        setSearchQuery(tag);
-      }
-    } else {
-      setSearchQuery(tag);
-    }
-
-    const feedElem = document.getElementById('whats-on-feed');
-    if (feedElem) {
-      feedElem.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [allCategoriesList]);
-
-  // Prominent events for the hero carousel (prioritizing custom posters & sample test events)
   const prominentEvents = useMemo(() => {
     const valid = eventsWithDistance
       .filter(isPublicLiveEvent)
@@ -442,26 +299,29 @@ export default function WhatsOnFeed() {
         ? valid
         : SAMPLE_TEMPLATE_EVENTS.filter((e) => isPublicLiveEvent(e) && !isEventExpired(e));
 
-    // Prioritize sample events "Illusions of Grandeur" (wide) & "Devanshi Shah" (portrait) for spotlight testing
-    const sampleIds = ['6ec148a7-62d6-497b-bfea-3bc0875946c0', 'f528fadc-bebe-4a5d-9947-b15741efe6d9'];
-    const samples = pool.filter(
-      (e) =>
-        sampleIds.includes(e.id) ||
-        (e.title && (e.title.toLowerCase().includes('grandeur') || e.title.toLowerCase().includes('devanshi')))
-    );
-    const others = pool.filter((e) => !samples.some((s) => s.id === e.id));
+    if (userCity && userCity !== 'All India') {
+      const cityLower = userCity.toLowerCase();
+      const inCity = pool.filter((e) => e.city?.toLowerCase().includes(cityLower));
+      const others = pool.filter((e) => !e.city?.toLowerCase().includes(cityLower));
+      return [...inCity, ...others].slice(0, 5);
+    }
+    return pool.slice(0, 5);
+  }, [eventsWithDistance, userCity]);
 
-    return [...samples, ...others].slice(0, 5);
-  }, [eventsWithDistance]);
-
-  // =========================================================================
-  // DERIVED FILTERED EVENTS LIST (Single Source of Truth)
-  // =========================================================================
   const filteredEvents = useMemo(() => {
     return eventsWithDistance
       .filter(isPublicLiveEvent)
       .filter((e) => !isFlashVibeEvent(e))
       .filter((e) => {
+        if (userCity && userCity !== 'All India') {
+          const cityLower = userCity.toLowerCase().trim();
+          const eventCity = (e.city || '').toLowerCase();
+          const eventAddr = (e.location_address || '').toLowerCase();
+          if (!eventCity.includes(cityLower) && !eventAddr.includes(cityLower)) {
+            return false;
+          }
+        }
+
         const eTitle = e.title || '';
         const eTagline = e.tagline || '';
         const eDesc = e.description || '';
@@ -473,22 +333,16 @@ export default function WhatsOnFeed() {
         const ePriceText = (e.external_price_text || '').toLowerCase();
         const eText = `${eTitle} ${eTagline} ${eDesc} ${eCategory} ${eFlashActivity} ${eLocation} ${eOrganizer} ${eFlashTags} ${ePriceText}`.toLowerCase();
 
-        // 1. Tokenized Search Query
         if (searchQuery.trim()) {
           const tokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
-          const matchesAllTokens = tokens.every((token) => eText.includes(token));
-          if (!matchesAllTokens) return false;
+          if (!tokens.every((token) => eText.includes(token))) return false;
         }
 
-        // 2. Date Filter (When)
-        if (dateFilter !== 'anytime') {
-          if (!matchesDateFilter(e.start_at, dateFilter)) {
-            return false;
-          }
+        if (dateFilter !== 'anytime' && !matchesDateFilter(e.start_at, dateFilter)) {
+          return false;
         }
 
-        // 3. Category Filter
-        if (!matchesCategoryFilter(e, selectedCategories, allCategoriesList)) {
+        if (!matchesCategoryFilter(e, selectedCategories, ALL_EXPLORE_CATEGORIES)) {
           return false;
         }
 
@@ -499,194 +353,292 @@ export default function WhatsOnFeed() {
         const timeB = b.start_at ? new Date(b.start_at).getTime() : 0;
         return timeA - timeB;
       });
-  }, [eventsWithDistance, searchQuery, dateFilter, selectedCategories, allCategoriesList]);
+  }, [eventsWithDistance, userCity, searchQuery, dateFilter, selectedCategories]);
 
-  // Active filters count for badge
-  const activeFiltersCount =
-    selectedCategories.length +
-    (dateFilter !== 'anytime' ? 1 : 0) +
-    (searchQuery.trim() ? 1 : 0);
-
-  // Status line title derivation
-  const statusTitle = useMemo(() => {
-    if (selectedCategories.length === 0) {
-      return 'All events';
-    }
-    const names = selectedCategories.map((id) => {
-      const cat = allCategoriesList.find((c) => c.id === id);
-      return cat ? cat.name : id;
+  const handleToggleCategory = useCallback((catId: string) => {
+    setSelectedCategories((prev) => {
+      if (catId === 'all') return [];
+      if (prev.length === 1 && prev[0] === catId) return [];
+      return [catId];
     });
+  }, []);
 
-    if (names.length === 1) return names[0];
-    if (names.length === 2) return `${names[0]} + ${names[1]}`;
-    return `${names[0]} + ${names[1]} + ${names.length - 2} more`;
-  }, [selectedCategories, allCategoriesList]);
+  const handleResetFilters = useCallback(() => {
+    setSelectedCategories([]);
+    setDateFilter('anytime');
+    setSearchQuery('');
+    setUserLocation('All India');
+    setUserCityState('All India');
+  }, []);
+
+  const heroEvent = prominentEvents[0];
+  const secondaryEvents = prominentEvents.slice(1, 3);
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    selectedCategories.length > 0 ||
+    dateFilter !== 'anytime' ||
+    (userCity !== '' && userCity !== 'All India');
 
   return (
-    <>
-      {/* Accessible semantic heading for SEO & screen readers */}
-      <h1 className="sr-only">
-        Vibe by Swaniki — Discover Live Events, Cultural Gatherings, Gigs, Sports & Spontaneous Meetups in India
-      </h1>
+    <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 pt-4 pb-24 md:pb-16 space-y-10">
+      {/* 1. HOME HERO SPOTLIGHT */}
+      {!hasActiveFilters && heroEvent ? (
+        <section className="space-y-6" data-testid="home-hero-section">
+          <article className="rounded-card sm:rounded-card-lg overflow-hidden bg-ink shadow-hero">
+            <Link
+              href={`/${heroEvent.slug}`}
+              aria-label={`View ${heroEvent.title}`}
+              className="vibe-focus group relative block w-full h-[220px] sm:h-[380px] overflow-hidden bg-ink"
+            >
+              {!heroImgFailed && heroEvent.cover_image_url ? (
+                <img
+                  src={heroEvent.cover_image_url}
+                  alt={heroEvent.title}
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgFailed(true)}
+                  className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="w-full h-full bg-violet" />
+              )}
+            </Link>
 
-      <div className="w-full">
-        {/* Main Feed Content (Aligned with 7xl container) */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
-        {/* ========================================================================= */}
-        {/* 1. SPOTLIGHT HERO BILLBOARD CAROUSEL (Full Poster, Never Cropped)         */}
-        {/* ========================================================================= */}
-        {prominentEvents && prominentEvents.length > 0 && (
-          <EventHero events={prominentEvents} />
-        )}
-
-        {/* ========================================================================= */}
-        {/* CHOOSE YOUR VIBE CATEGORY NAVIGATION (Only category navigation)           */}
-        {/* ========================================================================= */}
-        <MostLovedSection
-          cityName={userCity && userCity !== 'All India' ? userCity : 'Indore'}
-          selectedCategories={selectedCategories}
-          dateFilter={dateFilter}
-          onToggleCategory={handleToggleCategory}
-          onResetToAll={handleResetToAll}
-          onApplyFilters={handleApplyFilters}
-          activeFiltersCount={activeFiltersCount}
-          events={events}
-        />
-
-        {/* ========================================================================= */}
-        {/* EVENTS SECTION: STATUS LINE & GRID                                        */}
-        {/* ========================================================================= */}
-        <div id="whats-on-feed" className="space-y-6 pt-1">
-          {/* Status Line: Current Title, Event Count & Interactive Filter Tags */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h3 className="font-extrabold text-xl sm:text-2xl text-[#07133A] dark:text-white tracking-tight">
-                {statusTitle}
-              </h3>
-              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                ({filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'})
-              </span>
-            </div>
-
-            {/* Active Filter Tags */}
-            {activeFiltersCount > 0 && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {/* Date Tag */}
-                {dateFilter !== 'anytime' && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white border border-slate-200/80 dark:border-white/10">
-                    <Calendar className="w-3 h-3 text-[#0038A8] dark:text-sky-300" />
-                    <span>{DATE_FILTER_LABELS[dateFilter] || dateFilter}</span>
-                    <button
-                      type="button"
-                      onClick={() => setDateFilter('anytime')}
-                      className="hover:text-red-500 cursor-pointer ml-0.5"
-                      aria-label="Remove date filter"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
-
-                {/* Category Tags */}
-                {selectedCategories.map((catId) => {
-                  const cat = allCategoriesList.find((c) => c.id === catId);
-                  const name = cat ? cat.name : catId;
-                  return (
-                    <span
-                      key={catId}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-[#0038A8]/20 text-[#0038A8] dark:text-[#38bdf8] border border-blue-200/80 dark:border-[#0038A8]/30"
-                    >
-                      <span>{name}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCategoryTag(catId)}
-                        className="hover:text-red-500 cursor-pointer ml-0.5"
-                        aria-label={`Remove ${name} filter`}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  );
-                })}
-
-                {/* Search Query Tag */}
-                {searchQuery.trim() && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white border border-slate-200/80 dark:border-white/10">
-                    <Search className="w-3 h-3 text-[#0038A8] dark:text-sky-300" />
-                    <span>&quot;{searchQuery}&quot;</span>
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="hover:text-red-500 cursor-pointer ml-0.5"
-                      aria-label="Remove search filter"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
-
-                {/* Clear all link */}
-                <button
-                  type="button"
-                  onClick={handleResetToAll}
-                  className="text-xs font-semibold text-slate-400 hover:text-[#0038A8] dark:hover:text-white transition-colors cursor-pointer ml-1.5"
-                >
-                  Clear all
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Events Grid or Empty State */}
-          {filteredEvents.length === 0 ? (
-            <div className="p-10 sm:p-14 text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-white/15 space-y-4 max-w-xl mx-auto my-6">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center mx-auto text-slate-400 dark:text-white/40">
-                <FilterX className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-bold text-lg text-[#07133A] dark:text-white">
-                  No events found
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-white/60 max-w-sm mx-auto">
-                  We couldn&apos;t find any events matching your selected categories or dates.
+            <div className="bg-ink px-5 sm:px-8 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-xs sm:text-sm font-semibold text-gold truncate">
+                  {formatHeroWhen(heroEvent.start_at)} · {heroEvent.location_name || heroEvent.city}
                 </p>
+                <h1 className="font-display text-2xl sm:text-4xl text-white leading-[1.1] text-balance">
+                  {heroEvent.title}
+                </h1>
               </div>
-              <div className="pt-2 flex items-center justify-center">
-                <button
-                  type="button"
-                  onClick={handleResetToAll}
-                  className="px-5 py-2.5 bg-[#07133A] hover:bg-[#0A1F4D] text-white text-xs font-bold rounded-full transition-all shadow-md cursor-pointer flex items-center gap-2 dark:bg-white dark:text-[#07133A]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Show all events</span>
-                </button>
-              </div>
+
+              <Link href={`/${heroEvent.slug}`} className="shrink-0">
+                <Button variant="violet" size="md">
+                  <span>RSVP</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Button>
+              </Link>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
-              {filteredEvents.map((event) => (
-                <div key={event.id} className="flex flex-col">
-                  <EventCard
-                    event={event}
-                    distanceKm={event.distanceKm}
-                    userCity={userCity}
-                    activeMoods={[]}
-                    activeCategory={selectedCategories[0] || 'All'}
-                    onTagClick={handleTagClick}
-                  />
-                </div>
+          </article>
+
+          {/* 2. TWO SMALLER FEATURED EVENTS */}
+          {secondaryEvents.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {secondaryEvents.map((ev, idx) => (
+                <VibeEventCard
+                  key={ev.id}
+                  event={ev}
+                  variant={idx === 0 ? 'white' : 'gold'}
+                  showHostFace
+                  className="h-[200px] sm:h-[220px]"
+                />
               ))}
             </div>
-          )}
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* 3. DISCOVER SECTION */}
+      <section id="whats-on-feed" className="space-y-5" data-testid="discover-view">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-2xl sm:text-4xl text-ink leading-tight">
+            Discover
+          </h2>
+          <span className="text-xs font-semibold text-ink-secondary tabular-nums">
+            {filteredEvents.length} {filteredEvents.length === 1 ? 'plan' : 'plans'}
+          </span>
         </div>
 
+        {/* Compact Photo City Selector */}
+        <div
+          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 vibe-no-scrollbar"
+          role="group"
+          aria-label="Select Indian city"
+        >
+          {CITY_SHOWCASE.map((item) => {
+            const active =
+              item.city === 'All India'
+                ? !userCity || userCity === 'All India'
+                : userCity.toLowerCase().includes(item.city.toLowerCase());
+            return (
+              <button
+                key={item.city}
+                type="button"
+                onClick={() => handleSelectCityChip(item.city)}
+                aria-pressed={active}
+                className={`vibe-focus relative shrink-0 w-24 sm:w-44 h-12 sm:h-20 rounded-[16px] sm:rounded-card-sm overflow-hidden text-left border-2 transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+                  active
+                    ? 'border-violet ring-2 ring-violet'
+                    : 'border-transparent opacity-90 hover:opacity-100'
+                }`}
+              >
+                <img
+                  src={item.photo}
+                  alt={item.label}
+                  className="absolute inset-0 w-full h-full object-cover object-[center_20%]"
+                />
+                <div className={`absolute inset-0 ${active ? 'bg-ink/55' : 'bg-ink/45'}`} />
+                <div className="relative z-10 h-full p-2 sm:p-3 flex items-end gap-1">
+                  {item.city === 'All India' ? (
+                    <MapPin className="w-3.5 h-3.5 text-gold shrink-0 mb-0.5" aria-hidden="true" />
+                  ) : null}
+                  <span className="text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+                    {item.label}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Social Proof / Moments Wall - Spread Across Whole Page */}
-        <div className="w-full mt-10 sm:mt-16">
-          <MomentsWall />
+        {/* Search + Category Pills + Date Filter */}
+        <div className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div className="relative flex-1">
+              <label htmlFor="discover-search" className="sr-only">
+                Search events, sports, neighbourhoods, or hosts
+              </label>
+              <Search
+                className="w-4 h-4 text-ink-secondary absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInputRef}
+                data-vibe-search-input="true"
+                id="discover-search"
+                type="text"
+                role="searchbox"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search football, comedy, Indiranagar, rooftop..."
+                className="vibe-focus w-full min-h-[46px] pl-11 pr-12 py-2.5 rounded-full bg-card border border-brand-surface text-sm text-ink placeholder:text-ink-secondary/60 focus:border-violet"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="vibe-focus absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-ink-secondary hover:text-ink cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+
+            <div
+              className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 vibe-no-scrollbar"
+              role="group"
+              aria-label="Filter by timeframe"
+            >
+              {DATE_FILTER_OPTIONS.map((opt) => {
+                const active = dateFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDateFilter(opt.id)}
+                    aria-pressed={active}
+                    className={`vibe-focus min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-ink text-white'
+                        : 'bg-card text-ink border border-brand-surface hover:bg-soft-circle'
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Category Filter Pills */}
+          <div
+            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 vibe-no-scrollbar"
+            role="group"
+            aria-label="Filter by category"
+          >
+            <button
+              type="button"
+              onClick={() => handleToggleCategory('all')}
+              aria-pressed={selectedCategories.length === 0}
+              className={`vibe-focus min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                selectedCategories.length === 0
+                  ? 'bg-violet text-white'
+                  : 'bg-soft-circle text-ink hover:bg-brand-surface'
+              }`}
+            >
+              Every vibe
+            </button>
+            {MOST_LOVED_CATEGORIES.map((cat) => {
+              const active = selectedCategories.includes(cat.id);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleToggleCategory(cat.id)}
+                  aria-pressed={active}
+                  className={`vibe-focus min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-violet text-white'
+                      : 'bg-soft-circle text-ink hover:bg-brand-surface'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </>
+
+        {hasActiveFilters && filteredEvents.length > 0 ? (
+          <div className="flex justify-end">
+            <Button variant="text" size="sm" onClick={handleResetFilters} className="px-2 text-violet">
+              Reset filters
+            </Button>
+          </div>
+        ) : null}
+
+        {/* Events Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+            <div className="md:col-span-7"><VibeEventCardSkeleton className="h-[260px]" /></div>
+            <div className="md:col-span-5"><VibeEventCardSkeleton className="h-[260px]" /></div>
+            <div className="md:col-span-4"><VibeEventCardSkeleton className="h-[240px]" /></div>
+            <div className="md:col-span-4"><VibeEventCardSkeleton className="h-[240px]" /></div>
+            <div className="md:col-span-4"><VibeEventCardSkeleton className="h-[240px]" /></div>
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          <BearEmptyState
+            title="No matching plans yet"
+            description="Try another city, switch categories, or reset your filters."
+            actionLabel="Show all events"
+            onAction={handleResetFilters}
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+            {filteredEvents.map((event, idx) => {
+              const spanClass =
+                idx === 0 && filteredEvents.length > 1
+                  ? 'md:col-span-7'
+                  : idx === 1 && filteredEvents.length > 1
+                    ? 'md:col-span-5'
+                    : 'md:col-span-6 lg:col-span-4';
+              return (
+                <div key={event.id} className={spanClass}>
+                  <VibeEventCard
+                    event={event}
+                    variant="photo"
+                    showHostFace
+                    className={idx === 0 ? 'h-[224px] sm:h-[290px]' : 'h-[210px] sm:h-[250px]'}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

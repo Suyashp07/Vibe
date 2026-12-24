@@ -54,7 +54,7 @@ import VibeCommentsModal from '@/components/vibes/VibeCommentsModal';
 import VibeDetailsModal from '@/components/vibes/VibeDetailsModal';
 import StructuredDescription from '@/components/vibes/StructuredDescription';
 import ThemeToggle from '@/components/common/ThemeToggle';
-import Navbar from '@/components/common/Navbar';
+import { VibeNavbar } from '@/components/vibe';
 import LocationModal from '@/components/location/LocationModal';
 import { isUserUploadedPoster } from '@/lib/posterUtils';
 
@@ -1261,35 +1261,66 @@ function VibesContent() {
 
   return (
     <div
-      className="vibe-instant-container h-[100dvh] md:min-h-screen w-full bg-[#F4F7FB] dark:bg-[#081426] text-slate-900 dark:text-white flex flex-col justify-between transition-colors duration-200 relative overflow-hidden md:overflow-x-hidden"
+      className="vibe-instant-container h-[100dvh] md:h-[100dvh] w-full bg-ink text-white flex flex-col justify-between transition-colors duration-200 relative overflow-hidden"
+      data-testid="instants-view"
     >
-      {/* Global Site Navbar (Top header on desktop, Bottom nav bar on mobile) */}
-      <Navbar hideTopOnMobile />
+      {/* Global Site Navbar (Floating dark pill on desktop + mobile) */}
+      <VibeNavbar isReelsMode />
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 dark:bg-black/90 backdrop-blur-md border border-slate-700/40 dark:border-white/20 text-white text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#0038A8] dark:text-sky-400" />
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-card text-ink text-xs font-semibold shadow-toast flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-violet" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Ambient Radial Glow in background */}
-      <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-40">
-        <div className="absolute left-1/4 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#0038A8]/10 rounded-full blur-[140px]" />
-      </div>
+      {/* Desktop Floating Filter Bar (matching /newfrontend ReelsScreen) */}
+      <div className="hidden md:flex fixed top-[74px] inset-x-0 z-20 pointer-events-none px-6 justify-center">
+        <div className="pointer-events-auto flex items-center gap-2 overflow-x-auto pb-1 vibe-no-scrollbar max-w-[1120px]">
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            className="vibe-focus min-h-[40px] px-4 rounded-full bg-ink/85 backdrop-blur-md border border-white/20 text-white hover:bg-ink text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Filter className="w-3.5 h-3.5 text-gold" />
+            <span>{selectedFilterLabel}</span>
+            <ChevronRight className="w-3.5 h-3.5 text-white/70" />
+          </button>
 
-      {/* Desktop Filter Bar (aligned to far left under the site logo) */}
-      <div className="hidden md:flex w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-3 pb-1 items-center justify-start z-30 shrink-0">
-        <button
-          type="button"
-          onClick={() => setFilterOpen(true)}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#0D1D35] hover:bg-slate-50 dark:hover:bg-white/10 border border-slate-200/90 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-white shadow-xs transition-colors cursor-pointer"
-        >
-          <Filter className="w-3.5 h-3.5 text-[#0038A8] dark:text-sky-300" />
-          <span>{selectedFilterLabel}</span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
-        </button>
+          {FILTER_CITIES.slice(0, 6).map((c) => {
+            const isCityActive =
+              (c.id === 'all' && (activeCity === 'All India' || activeCity === 'All Cities')) ||
+              activeCity.toLowerCase() === c.id.toLowerCase() ||
+              activeCity.toLowerCase() === c.name.toLowerCase();
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => {
+                  setActiveCity(c.id === 'all' ? 'All Cities' : c.name);
+                  setCurrentIndex(0);
+                }}
+                className={`vibe-focus min-h-[40px] px-3.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  isCityActive
+                    ? 'bg-card text-ink'
+                    : 'bg-ink/80 backdrop-blur-md border border-white/20 text-white hover:bg-ink'
+                }`}
+              >
+                {c.name}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setCreateModalOpen(true)}
+            className="vibe-focus min-h-[40px] px-4 rounded-full bg-violet hover:bg-violet-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Host Instant</span>
+          </button>
+        </div>
       </div>
 
       {/* Mobile Floating Glass Header */}
@@ -1307,14 +1338,14 @@ function VibesContent() {
       </header>
 
       {/* ========================================================= */}
-      {/* 2. DESKTOP VIEW (SPLIT-SCREEN CARD - MATCHING SCREENSHOT) */}
+      {/* 2. DESKTOP VIEW (CENTERED 9:16 REELS STAGE - NEWFRONTEND) */}
       {/* ========================================================= */}
       <main
         onPointerDown={handleDesktopPointerDown}
         onPointerMove={handleDesktopPointerMove}
         onPointerUp={handleDesktopPointerUp}
         onPointerCancel={handleDesktopPointerUp}
-        className="hidden md:flex flex-1 items-center justify-center w-full px-4 pb-6 pt-1 select-none cursor-grab active:cursor-grabbing touch-none"
+        className="hidden md:flex flex-1 items-center justify-center w-full h-[100dvh] pt-[124px] pb-6 px-4 select-none cursor-grab active:cursor-grabbing touch-none"
       >
         <motion.div
           animate={{
@@ -1323,44 +1354,44 @@ function VibesContent() {
             rotate: desktopDragOffset.x * 0.015,
           }}
           transition={{ type: 'spring', stiffness: 450, damping: 28 }}
-          className="flex items-center justify-center gap-6 lg:gap-8 max-w-6xl w-full"
+          className="relative h-full max-h-[720px] aspect-[9/16]"
         >
-          {/* Left Card: Vertical Reel Frame */}
+          {/* Centered 9:16 Reel Card */}
           <div
             onDoubleClick={handleDesktopDoubleClick}
-            className="vibe-reel-card relative w-[clamp(320px,27vw,410px)] h-[min(620px,calc(100vh-140px))] min-h-[490px] rounded-[32px] overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.18)] bg-neutral-950 shrink-0 group select-none cursor-grab active:cursor-grabbing"
+            className="vibe-reel-card relative w-full h-full rounded-card overflow-hidden border border-white/15 shadow-sheet bg-ink group select-none cursor-grab active:cursor-grabbing"
           >
             {/* Desktop Double-click animated Flame Pop */}
             {desktopFlamePop && (
               <div className="absolute inset-0 z-50 pointer-events-none flex items-center justify-center animate-in zoom-in-50 fade-in duration-200">
-                <div className="w-20 h-20 rounded-full bg-[#0038A8]/95 backdrop-blur-md flex items-center justify-center shadow-[0_0_40px_rgba(0,56,168,0.85)] animate-bounce">
+                <div className="w-20 h-20 rounded-full bg-violet/95 backdrop-blur-md flex items-center justify-center shadow-btn-violet animate-bounce">
                   <Flame className="w-12 h-12 text-white fill-white" />
                 </div>
               </div>
             )}
 
-            {/* Badge: Community pick */}
+            {/* Top-Left Category Badge */}
             <div className="absolute top-4 left-4 z-20 pointer-events-none">
-              <span className="px-3.5 py-1 rounded-full text-xs font-semibold bg-black/45 backdrop-blur-md text-white border border-white/15 shadow-sm">
-                {currentVibe.badge || 'Community pick'}
+              <span className="px-3.5 py-1 rounded-full text-xs font-semibold bg-ink/80 backdrop-blur-md text-white border border-white/20">
+                {currentVibe.category || currentVibe.badge || 'Instant'}
               </span>
             </div>
 
-            {/* Top-Right Badge: All Cities dropdown trigger matching screenshot */}
+            {/* Top-Right City Trigger */}
             <div className="absolute top-4 right-4 z-20">
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/45 hover:bg-black/60 backdrop-blur-md text-white border border-white/15 shadow-sm transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-ink/80 hover:bg-ink backdrop-blur-md text-white border border-white/20 transition-colors cursor-pointer"
                 title="Filter by City"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#00D5E8]" />
+                <MapPin className="w-3.5 h-3.5 text-gold" />
                 <span>{activeCity === 'All India' ? 'All Cities' : activeCity}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-white/70" />
               </button>
             </div>
 
-            {/* Visual Media with Buttery Spring Directional Motion */}
+            {/* Visual Media */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
@@ -1369,7 +1400,7 @@ function VibesContent() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: scrollDirection === 'next' ? -65 : 65, scale: 0.98 }}
                   transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 w-full h-full bg-black overflow-hidden"
+                  className="absolute inset-0 w-full h-full bg-ink overflow-hidden"
                 >
                   {isUserUploadedPoster(currentVibe.cover_image_url, currentVibe) ? (
                     <>
@@ -1382,259 +1413,200 @@ function VibesContent() {
                         className="object-cover scale-110 blur-2xl opacity-45 brightness-50"
                         aria-hidden="true"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
-                      <div className="absolute inset-0 flex items-center justify-center p-3">
-                        <div className="relative w-full h-full max-h-[90%] flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center justify-center p-3 pb-36">
+                        <div className="relative w-full h-full flex items-center justify-center">
                           <Image
                             src={currentVibe.cover_image_url}
                             alt={currentVibe.title}
                             fill
                             unoptimized
                             priority
-                            className="object-contain drop-shadow-[0_16px_40px_rgba(0,0,0,0.85)] rounded-2xl"
+                            className="object-contain rounded-2xl"
                           />
                         </div>
                       </div>
                     </>
                   ) : (
-                    <>
-                      <Image
-                        src={currentVibe.cover_image_url}
-                        alt={currentVibe.title}
-                        fill
-                        unoptimized
-                        priority
-                        className="object-cover w-full h-full scale-[1.02]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/50" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/20" />
-                    </>
+                    <Image
+                      src={currentVibe.cover_image_url}
+                      alt={currentVibe.title}
+                      fill
+                      unoptimized
+                      priority
+                      className="object-cover w-full h-full scale-[1.02]"
+                    />
                   )}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Floating Action Stack (Right Edge) matching screenshot exactly */}
+            {/* Bottom Frosted Plum Overlay matching /newfrontend ReelsScreen */}
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="absolute right-3.5 bottom-6 z-20 flex flex-col items-center gap-3.5"
+              className="absolute left-3.5 right-3.5 bottom-3.5 z-20 rounded-[22px] bg-ink/85 backdrop-blur-md border border-white/15 p-4 space-y-2.5"
             >
-              {/* 1. Flame */}
-              {(() => {
-                const { isLiked: desktopLiked, count: desktopLikesCount } = getVibeLikeData(currentVibe);
-                return (
-                  <button
-                    type="button"
-                    onClick={handleLike}
-                    className="flex flex-col items-center gap-1 cursor-pointer group/flame"
-                    aria-label="Like vibe"
-                  >
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                        desktopLiked
-                          ? 'bg-[#0038A8] text-white shadow-[0_0_15px_rgba(0,56,168,0.5)]'
-                          : 'bg-black/50 backdrop-blur-md border border-white/15 text-white/90 hover:bg-black/70'
-                      }`}
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-violet text-white border border-white/40 flex items-center justify-center font-bold text-xs shrink-0">
+                    {currentVibe.host_initials || 'SS'}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {currentVibe.host_name}
+                    </p>
+                    <p className="text-[11px] text-soft-circle truncate">
+                      {currentVibe.location_name} · {currentVibe.formatted_date}
+                    </p>
+                  </div>
+                </div>
+
+                {(() => {
+                  const currentRsvp = userPassMap[currentVibe.id] || userPassMap[currentVibe.slug];
+                  if (currentRsvp) {
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => openPassModal(currentRsvp, currentVibe)}
+                        className="vibe-focus min-h-[34px] px-3.5 rounded-full bg-gold text-ink text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        View pass
+                      </button>
+                    );
+                  }
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => openQuickJoin(currentVibe)}
+                      className="vibe-focus min-h-[34px] px-4 rounded-full bg-violet hover:bg-violet-hover text-white text-xs font-semibold border border-white/25 whitespace-nowrap shrink-0 cursor-pointer transition-transform active:scale-95"
                     >
-                      <Flame className="w-5 h-5 fill-current" />
-                    </div>
-                    <span className="text-xs font-bold text-white drop-shadow-sm">{desktopLikesCount}</span>
-                  </button>
-                );
-              })()}
+                      Join now
+                    </button>
+                  );
+                })()}
+              </div>
 
-              {/* 2. Chat / Comments */}
-              <button
-                type="button"
-                onClick={() => openComments(currentVibe)}
-                className="flex flex-col items-center gap-1 cursor-pointer group/chat"
-                title="View comments"
-              >
-                <div className="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/90 group-hover/chat:text-white group-hover/chat:bg-[#0038A8]/20 group-hover/chat:border-[#0038A8]/40 flex items-center justify-center transition-all group-hover/chat:scale-105 active:scale-95 shadow-md">
-                  <MessageSquare className="w-4.5 h-4.5" />
-                </div>
-                <span className="text-xs font-bold text-white drop-shadow-sm">{getVibeCommentsCount(currentVibe)}</span>
-              </button>
+              <div>
+                <h2 className="font-display text-sm sm:text-base text-white leading-tight line-clamp-1">
+                  {currentVibe.title}
+                </h2>
+                <p className="mt-1 text-xs text-white/85 leading-snug line-clamp-2">
+                  {currentVibe.description}
+                </p>
+              </div>
 
-              {/* 3. Share */}
-              <button
-                type="button"
-                onClick={handleShare}
-                className="flex flex-col items-center gap-1 cursor-pointer group/share"
-                title="Share vibe"
-              >
-                <div className="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/90 hover:bg-black/70 flex items-center justify-center transition-all group-hover/share:scale-105 active:scale-95">
-                  <Share2 className="w-4.5 h-4.5" />
-                </div>
-                <span className="text-[10px] font-semibold text-white/90 drop-shadow-sm">Share</span>
-              </button>
-
-
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                <span className="text-gold truncate">
+                  {currentVibe.has_spots_limit && (currentVibe.capacity || 0) > 0
+                    ? `${currentVibe.spots_left} of ${currentVibe.capacity} spots left`
+                    : currentVibe.formatted_time}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openEventDetails(currentVibe)}
+                  className="text-soft-circle hover:text-white underline underline-offset-2 shrink-0 cursor-pointer"
+                >
+                  Details
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Center Navigation Chevrons & Counter matching screenshot */}
-          <div className="flex flex-col items-center gap-3 z-20 shrink-0">
+          {/* Adjacent Right Vertical Action Rail (matching /newfrontend ReelsScreen) */}
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute left-[calc(100%+16px)] bottom-3 z-20 flex flex-col items-center gap-3.5"
+          >
+            {/* Up / Down Navigation */}
             <button
+              type="button"
               onClick={handlePrev}
               disabled={currentIndex === 0}
-              className={`w-10 h-10 rounded-full border flex items-center justify-center shadow-md transition-all ${
-                currentIndex === 0
-                  ? 'bg-white/60 dark:bg-white/5 border-slate-200/50 dark:border-white/5 text-slate-300 dark:text-white/20 cursor-not-allowed'
-                  : 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700 dark:bg-[#0D1D35] dark:border-white/15 dark:text-white dark:hover:bg-white/10 cursor-pointer hover:scale-105 active:scale-95'
-              }`}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               title="Previous vibe (Up Arrow)"
               aria-label="Previous vibe"
             >
-              <ChevronUp className="w-4 h-4 stroke-[2.5]" />
+              <ChevronUp className="w-4 h-4" />
             </button>
 
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 py-1">
-              {currentIndex + 1} / {activeVibes.length}
+            <span className="text-[11px] font-semibold text-soft-circle tabular-nums">
+              {currentIndex + 1}/{activeVibes.length}
             </span>
 
             <button
+              type="button"
               onClick={handleNext}
               disabled={currentIndex >= activeVibes.length - 1}
-              className={`w-10 h-10 rounded-full border flex items-center justify-center shadow-md transition-all ${
-                currentIndex >= activeVibes.length - 1
-                  ? 'bg-white/60 dark:bg-white/5 border-slate-200/50 dark:border-white/5 text-slate-300 dark:text-white/20 cursor-not-allowed'
-                  : 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700 dark:bg-[#0D1D35] dark:border-white/15 dark:text-white dark:hover:bg-white/10 cursor-pointer hover:scale-105 active:scale-95'
-              }`}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               title="Next vibe (Down Arrow)"
               aria-label="Next vibe"
             >
-              <ChevronDown className="w-4 h-4 stroke-[2.5]" />
+              <ChevronDown className="w-4 h-4" />
             </button>
-          </div>
 
-          {/* Right Card: Details & Actions matching screenshot */}
-          <div className="vibe-details-card w-[clamp(360px,32vw,460px)] h-[min(620px,calc(100vh-140px))] min-h-[490px] rounded-[32px] bg-white dark:bg-[#0D1D35] border border-slate-100 dark:border-white/10 p-6 lg:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.06)] dark:shadow-2xl flex flex-col justify-between shrink-0 overflow-hidden relative transition-colors">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={currentVibe.id || currentVibe.slug}
-                initial={{ opacity: 0, y: scrollDirection === 'next' ? 40 : -40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: scrollDirection === 'next' ? -40 : 40 }}
-                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col justify-between h-full w-full"
-              >
-                <div>
-                  {/* Host Identity Row */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0038A8] dark:text-sky-300 border border-blue-100 dark:border-blue-800/50 flex items-center justify-center font-bold text-sm shrink-0">
-                        {currentVibe.host_initials || 'SS'}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{currentVibe.host_name}</h4>
-                        <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1 mt-0.5 font-medium">
-                          <span className="text-amber-500">★</span>
-                          <span>{currentVibe.host_rating || '4.9'} · {currentVibe.host_vibes_count || '12'} vibes hosted</span>
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full shrink-0">
-                      VERIFIED HOST
-                    </span>
-                  </div>
+            <div className="w-6 h-px bg-white/15 my-0.5" />
 
-                  {/* Category Tag & Headline */}
-                  <div className="mt-5">
-                    <span className="text-xs font-bold tracking-wider text-[#0038A8] dark:text-sky-300 uppercase font-mono">
-                      {currentVibe.category}
-                    </span>
-                    <h2 className="text-2xl lg:text-[28px] font-black tracking-tight text-slate-900 dark:text-white mt-1.5 leading-snug">
-                      {currentVibe.title}
-                    </h2>
-                  </div>
-
-                  {/* Date, Time, Venue Box */}
-                  <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-white/5 border border-slate-100 dark:border-white/10 space-y-2 mt-4 text-xs font-medium text-slate-700 dark:text-slate-200">
-                    <div className="flex items-center gap-2.5">
-                      <Calendar className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
-                      <span className="font-semibold uppercase">{currentVibe.formatted_date}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Clock className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
-                      <span className="font-semibold">{currentVibe.formatted_time}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
-                      <span className="font-semibold break-words">{currentVibe.location_name}</span>
-                    </div>
-                  </div>
-
-                  {/* About Section (No line cuts or hidden content) */}
-                  <div className="mt-3.5 flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1 block shrink-0">
-                      ABOUT THIS VIBE
-                    </span>
-                    <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed overflow-y-auto no-scrollbar pr-1 flex-1">
-                      <StructuredDescription description={currentVibe.description} />
-                    </div>
-                  </div>
-
-                  {/* Spots Capacity Bar (if applicable) */}
-                  {currentVibe.has_spots_limit && (currentVibe.capacity || 0) > 0 && (
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 space-y-1.5 mt-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-700 dark:text-neutral-300 flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
-                          <span>{currentVibe.going_count}/{currentVibe.capacity} going</span>
-                        </span>
-                        <span className="font-bold text-[#0038A8] dark:text-sky-300 flex items-center gap-1">
-                          <Zap className="w-3 h-3 fill-current" />
-                          <span>{currentVibe.spots_left} spots left</span>
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#0038A8] dark:bg-sky-400 rounded-full transition-all duration-500"
-                          style={{ width: `${Math.min(100, (currentVibe.going_count / (currentVibe.capacity || 1)) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Bottom Action Row */}
-                <div className="flex items-center gap-3 pt-3 mt-auto">
-                  {(() => {
-                    const currentRsvp = userPassMap[currentVibe.id] || userPassMap[currentVibe.slug];
-                    if (currentRsvp) {
-                      return (
-                        <button
-                          onClick={() => openPassModal(currentRsvp, currentVibe)}
-                          className="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                          <span>You're in · View pass</span>
-                        </button>
-                      );
-                    }
-                    return (
-                      <button
-                        onClick={() => openQuickJoin(currentVibe)}
-                        className="vibe-join-btn flex-1 py-3.5 px-6 rounded-2xl bg-[#0038A8] hover:bg-[#173DAA] active:scale-[0.98] text-xs sm:text-sm font-bold transition-all shadow-lg shadow-blue-900/25 flex items-center justify-center gap-2 cursor-pointer"
-                        style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
-                      >
-                        <Zap className="w-4 h-4 fill-white text-white" style={{ color: '#FFFFFF', stroke: '#FFFFFF', fill: '#FFFFFF' }} />
-                        <span className="vibe-join-text font-bold" style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}>Join now</span>
-                      </button>
-                    );
-                  })()}
-
-                  <button
-                    type="button"
-                    onClick={() => openAskHost(currentVibe)}
-                    className="py-3.5 px-5 rounded-2xl bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-700 hover:text-slate-900 dark:text-white/90 text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98] shrink-0"
+            {/* Like / Flame */}
+            {(() => {
+              const { isLiked: desktopLiked, count: desktopLikesCount } = getVibeLikeData(currentVibe);
+              return (
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  className="flex flex-col items-center gap-1 cursor-pointer"
+                  aria-label="Like vibe"
+                >
+                  <div
+                    className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                      desktopLiked
+                        ? 'bg-violet text-white shadow-btn-violet'
+                        : 'bg-white/15 backdrop-blur-md text-white hover:bg-white/25'
+                    }`}
                   >
-                    <span>Connect with host</span>
-                  </button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                    <Flame className="w-5 h-5 fill-current" />
+                  </div>
+                  <span className="text-xs font-semibold text-white">{desktopLikesCount}</span>
+                </button>
+              );
+            })()}
+
+            {/* Comments */}
+            <button
+              type="button"
+              onClick={() => openComments(currentVibe)}
+              className="flex flex-col items-center gap-1 cursor-pointer"
+              title="View comments"
+            >
+              <div className="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 flex items-center justify-center transition-all">
+                <MessageSquare className="w-4.5 h-4.5" />
+              </div>
+              <span className="text-xs font-semibold text-white">{getVibeCommentsCount(currentVibe)}</span>
+            </button>
+
+            {/* Connect with host */}
+            <button
+              type="button"
+              onClick={() => openAskHost(currentVibe)}
+              className="flex flex-col items-center gap-1 cursor-pointer"
+              title="Connect with host"
+            >
+              <div className="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 flex items-center justify-center transition-all">
+                <MessageCircle className="w-4.5 h-4.5" />
+              </div>
+              <span className="text-[10px] font-semibold text-white/90">Host</span>
+            </button>
+
+            {/* Share */}
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex flex-col items-center gap-1 cursor-pointer"
+              title="Share vibe"
+            >
+              <div className="w-11 h-11 rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 flex items-center justify-center transition-all">
+                <Share2 className="w-4.5 h-4.5" />
+              </div>
+              <span className="text-[10px] font-semibold text-white/90">Share</span>
+            </button>
           </div>
         </motion.div>
       </main>
@@ -1683,7 +1655,7 @@ function VibesContent() {
               {/* Double-tap animated Flame Pop */}
               {isDoubleTapped && (
                 <div className="absolute inset-0 z-50 pointer-events-none flex items-center justify-center animate-in zoom-in-50 fade-in duration-200">
-                  <div className="w-20 h-20 rounded-full bg-[#0038A8]/95 backdrop-blur-md flex items-center justify-center shadow-[0_0_40px_rgba(0,56,168,0.85)] animate-bounce">
+                  <div className="w-20 h-20 rounded-full bg-violet/95 backdrop-blur-md flex items-center justify-center shadow-btn-violet animate-bounce">
                     <Flame className="w-12 h-12 text-white fill-white" />
                   </div>
                 </div>
@@ -1749,8 +1721,8 @@ function VibesContent() {
                   className="flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
                   title={`Hosted by ${vibe.host_name}`}
                 >
-                  <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-[#002B82] to-[#0038A8] shadow-lg">
-                    <div className="w-full h-full rounded-full bg-slate-900 overflow-hidden flex items-center justify-center text-white font-bold text-xs">
+                  <div className="w-11 h-11 rounded-full p-0.5 bg-violet shadow-lg">
+                    <div className="w-full h-full rounded-full bg-ink overflow-hidden flex items-center justify-center text-white font-bold text-xs">
                       {vibe.originalEvent?.organizer_logo ? (
                         <img src={vibe.originalEvent.organizer_logo} alt={vibe.host_name} className="w-full h-full object-cover" />
                       ) : (
@@ -1758,7 +1730,7 @@ function VibesContent() {
                       )}
                     </div>
                   </div>
-                  <div className="-mt-3 w-4 h-4 rounded-full bg-[#0038A8] text-white flex items-center justify-center shadow-xs">
+                  <div className="-mt-3 w-4 h-4 rounded-full bg-violet text-white flex items-center justify-center shadow-xs">
                     <MessageCircle className="w-2.5 h-2.5" />
                   </div>
                 </button>
@@ -1777,8 +1749,8 @@ function VibesContent() {
                   <div
                     className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shadow-md ${
                       isLiked
-                        ? 'bg-[#0038A8] text-white shadow-[0_0_15px_rgba(0,56,168,0.6)]'
-                        : 'bg-black/50 backdrop-blur-md border border-white/20 text-white hover:bg-black/70'
+                        ? 'bg-violet text-white shadow-btn-violet'
+                        : 'bg-ink/60 backdrop-blur-md border border-white/20 text-white hover:bg-ink/80'
                     }`}
                   >
                     <Flame className="w-5 h-5 fill-current" />
@@ -1844,7 +1816,7 @@ function VibesContent() {
               <div className="relative z-20 px-4 pr-16 pb-3 pt-6 mt-auto w-full pointer-events-auto bg-gradient-to-t from-black via-black/85 to-transparent space-y-2">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-[#0038A8] text-white shadow-xs">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-violet text-white">
                       {vibe.badge || 'Community pick'}
                     </span>
                     <span className="text-xs text-white/80 font-medium truncate">
@@ -1857,13 +1829,13 @@ function VibesContent() {
                       e.stopPropagation();
                       openEventDetails(vibe);
                     }}
-                    className="text-base sm:text-lg font-black text-white leading-snug line-clamp-2 cursor-pointer active:opacity-80 transition-opacity drop-shadow-md"
+                    className="font-display text-base sm:text-lg text-white leading-snug line-clamp-2 cursor-pointer active:opacity-80 transition-opacity"
                   >
                     {vibe.title}
                   </h3>
 
-                  <div className="flex items-center gap-1.5 text-xs text-white/85 font-medium truncate drop-shadow-sm">
-                    <MapPin className="w-3.5 h-3.5 text-[#00D5E8] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs text-white/85 font-medium truncate">
+                    <MapPin className="w-3.5 h-3.5 text-gold shrink-0" />
                     <span className="truncate">{vibe.formatted_date_time_venue}</span>
                   </div>
                 </div>
@@ -1873,17 +1845,17 @@ function VibesContent() {
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-white/85 flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-neutral-400" />
+                        <Users className="w-3.5 h-3.5 text-soft-circle" />
                         <span>{vibe.going_count}/{vibe.capacity} going</span>
                       </span>
-                      <span className="font-bold text-[#00D5E8] flex items-center gap-1">
-                        <Zap className="w-3 h-3 fill-[#00D5E8]" />
+                      <span className="font-semibold text-gold flex items-center gap-1">
+                        <Zap className="w-3 h-3 fill-current" />
                         <span>{vibe.spots_left} spots left</span>
                       </span>
                     </div>
                     <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#0038A8] to-[#173DAA] rounded-full transition-all duration-300"
+                        className="h-full bg-violet rounded-full transition-all duration-300"
                         style={{ width: `${Math.min(100, (vibe.going_count / (vibe.capacity || 1)) * 100)}%` }}
                       />
                     </div>
@@ -1898,9 +1870,9 @@ function VibesContent() {
                         e.stopPropagation();
                         openPassModal(userRsvp, vibe);
                       }}
-                      className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold text-emerald-400 flex items-center justify-center gap-1.5 shadow-lg active:scale-98 cursor-pointer transition-all"
+                      className="flex-1 py-2.5 px-3 rounded-full bg-gold text-ink text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-98 cursor-pointer transition-all"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>You're in · View pass</span>
                     </button>
                   ) : (
@@ -1910,11 +1882,10 @@ function VibesContent() {
                         e.stopPropagation();
                         openQuickJoin(vibe);
                       }}
-                      className="vibe-join-btn flex-1 py-2.5 px-3 rounded-xl bg-[#0038A8] hover:bg-[#173DAA] active:scale-[0.98] text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-md shadow-lg shadow-blue-900/30 cursor-pointer touch-manipulation select-none"
-                      style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
+                      className="vibe-join-btn flex-1 py-2.5 px-4 rounded-full bg-violet hover:bg-violet-hover active:scale-[0.98] text-xs font-semibold text-white flex items-center justify-center gap-1.5 shadow-btn-violet cursor-pointer touch-manipulation select-none"
                     >
-                      <Zap className="w-3.5 h-3.5 fill-white text-white" style={{ color: '#FFFFFF', stroke: '#FFFFFF', fill: '#FFFFFF' }} />
-                      <span className="vibe-join-text font-bold" style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}>Join now</span>
+                      <Zap className="w-3.5 h-3.5 fill-white text-white" />
+                      <span className="vibe-join-text font-semibold text-white">Join now</span>
                     </button>
                   )}
 
@@ -2049,25 +2020,23 @@ function VibesContent() {
               animate={{ x: 0 }}
               exit={{ x: -340 }}
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-              className="fixed top-0 bottom-0 left-0 z-50 w-72 sm:w-80 h-full bg-white dark:bg-[#0D1D35] border-r border-slate-200/90 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.3)] flex flex-col justify-between p-6 select-none overflow-y-auto no-scrollbar"
+              className="fixed top-0 bottom-0 left-0 z-50 w-72 sm:w-80 h-full bg-card border-r border-brand-surface shadow-sheet flex flex-col justify-between p-6 select-none overflow-y-auto vibe-no-scrollbar"
             >
               <div>
-                {/* Header */}
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-ink-secondary uppercase">
                     CATEGORIES
                   </span>
                   <button
                     type="button"
                     onClick={() => setFilterOpen(false)}
-                    className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-page hover:bg-soft-circle flex items-center justify-center text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                     aria-label="Close categories"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Categories List */}
                 <div className="space-y-1.5">
                   {ACTIVITY_FILTERS.map((cat) => {
                     const isSelected = selectedActivity === cat.id;
@@ -2081,53 +2050,42 @@ function VibesContent() {
                           setCurrentIndex(0);
                           setFilterOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full transition-all cursor-pointer ${
                           isSelected
-                            ? 'category-active-btn bg-[#0038A8] text-white shadow-md shadow-blue-900/30'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-white'
+                            ? 'bg-violet text-white shadow-btn-violet'
+                            : 'text-ink hover:bg-soft-circle'
                         }`}
-                        style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' } : undefined}
                       >
                         <div className="flex items-center gap-2.5">
                           <span
                             className={`w-2 h-2 rounded-full ${
-                              isSelected ? 'bg-sky-300' : 'bg-slate-300 dark:bg-slate-600'
+                              isSelected ? 'bg-gold' : 'bg-brand-surface'
                             }`}
                           />
-                          <span
-                            className={`text-xs sm:text-sm ${isSelected ? 'font-bold text-white' : 'font-medium'}`}
-                            style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}
-                          >
+                          <span className={`text-xs sm:text-sm ${isSelected ? 'font-semibold text-white' : 'font-medium'}`}>
                             {cat.label}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
                               isSelected
                                 ? 'bg-white/20 text-white'
-                                : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-neutral-400'
+                                : 'bg-page text-ink-secondary'
                             }`}
-                            style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}
                           >
                             {count}
                           </span>
-                          {isSelected && (
-                            <Check
-                              className="w-4 h-4 stroke-[2.5] text-white shrink-0"
-                              style={{ stroke: '#FFFFFF', color: '#FFFFFF' }}
-                            />
-                          )}
+                          {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Section 2: FILTER BY CITY */}
                 <div className="mt-8">
-                  <span className="text-[11px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-3 block">
+                  <span className="text-[11px] font-bold tracking-wider text-ink-secondary uppercase mb-3 block">
                     FILTER BY CITY
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -2145,16 +2103,13 @@ function VibesContent() {
                             setCurrentIndex(0);
                             setFilterOpen(false);
                           }}
-                          className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer ${
+                          className={`py-2 px-3 rounded-full text-xs font-semibold text-center transition-all cursor-pointer ${
                             isCitySelected
-                              ? 'city-active-btn bg-[#0038A8] text-white shadow-md shadow-blue-900/30'
-                              : 'bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/90 dark:border-white/10 text-slate-700 dark:text-slate-200'
+                              ? 'bg-violet text-white shadow-btn-violet'
+                              : 'bg-page hover:bg-soft-circle border border-brand-surface text-ink'
                           }`}
-                          style={isCitySelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' } : undefined}
                         >
-                          <span style={isCitySelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}>
-                            {city.name}
-                          </span>
+                          <span>{city.name}</span>
                         </button>
                       );
                     })}
@@ -2162,7 +2117,6 @@ function VibesContent() {
                 </div>
               </div>
 
-              {/* Section 3: Bottom Action Button */}
               <div className="pt-6 mt-auto">
                 <button
                   type="button"
@@ -2170,16 +2124,10 @@ function VibesContent() {
                     setFilterOpen(false);
                     setCreateModalOpen(true);
                   }}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#0038A8] hover:bg-[#173DAA] active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-900/30 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' }}
+                  className="w-full py-3 px-4 rounded-full bg-violet hover:bg-violet-hover active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-btn-violet flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >
-                  <Plus className="w-4 h-4 stroke-[2.5]" style={{ stroke: '#FFFFFF', color: '#FFFFFF' }} />
-                  <span
-                    className="font-bold text-white"
-                    style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
-                  >
-                    Host an Instant Vibe
-                  </span>
+                  <Plus className="w-4 h-4" />
+                  <span>Host an Instant Vibe</span>
                 </button>
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center mt-2 font-medium">
                   Free 60-second spontaneous gathering

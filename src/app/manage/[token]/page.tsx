@@ -36,8 +36,7 @@ import {
   Ticket
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
+import { VibeFooter as Footer, VibeNavbar as Navbar } from '@/components/vibe';
 import { useTheme } from '@/components/common/ThemeContext';
 
 interface EventData {

@@ -92,30 +92,31 @@ export default function ShareEventModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[99999] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[99999] bg-ink/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="bg-surface border border-border w-full max-w-md rounded-2xl shadow-elevated overflow-hidden my-auto text-ink relative"
+        className="bg-card border border-brand-surface w-full sm:max-w-md rounded-t-sheet sm:rounded-card shadow-sheet overflow-hidden my-auto text-ink relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 border-b border-border flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-accent-light text-accent flex items-center justify-center">
+        <div className="p-5 border-b border-soft-circle flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-soft-circle text-violet flex items-center justify-center">
               <Share2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-ink">Share Experience</h3>
-              <p className="text-[11px] text-ink-muted">Invite friends and community members</p>
+              <h3 className="font-display text-sm text-ink">Share Experience</h3>
+              <p className="text-[11px] text-ink-secondary">Invite friends and community members</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-surface-3 text-ink-muted hover:text-ink transition"
+            className="vibe-focus w-8 h-8 rounded-full bg-page hover:bg-soft-circle text-ink-secondary hover:text-ink flex items-center justify-center transition cursor-pointer"
+            aria-label="Close share dialog"
           >
             <X className="w-4 h-4" />
           </button>
@@ -125,11 +126,11 @@ export default function ShareEventModal({
           {/* Direct Copy Bar */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[11px] font-bold text-ink-secondary">
+              <label className="text-[11px] font-semibold text-ink-secondary">
                 {isPrivate ? 'Secret Invite Link' : 'Event Link'}
               </label>
               {isPrivate && (
-                <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+                <span className="text-[10px] font-semibold text-violet bg-soft-circle px-2.5 py-0.5 rounded-full">
                   Hidden from public discovery
                 </span>
               )}
@@ -139,14 +140,14 @@ export default function ShareEventModal({
                 type="text"
                 readOnly
                 value={eventUrl}
-                className="flex-1 text-xs font-mono bg-surface-2 border border-border px-3 py-2.5 rounded-xl text-ink truncate focus:outline-none"
+                className="flex-1 text-xs font-mono bg-page border border-brand-surface px-3.5 py-2.5 rounded-full text-ink truncate focus:outline-none"
               />
               <button
                 onClick={handleCopy}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
+                className={`px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                   copied
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-[#08B9F5] hover:bg-[#075CE5] text-white shadow-xs'
+                    ? 'bg-ink text-white'
+                    : 'bg-violet hover:bg-violet-hover text-white shadow-btn-violet'
                 }`}
               >
                 {copied ? (

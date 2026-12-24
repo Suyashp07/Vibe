@@ -16,8 +16,7 @@ import {
   Award,
   Clock
 } from 'lucide-react';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
+import { VibeFooter as Footer, VibeNavbar as Navbar } from '@/components/vibe';
 import { getDatePollBySlug, fetchDatePollBySlug, voteDatePoll, subscribeToStore } from '@/lib/store';
 import { DatePoll } from '@/types';
 

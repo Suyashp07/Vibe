@@ -1,24 +1,19 @@
 'use client';
 
 import React from 'react';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import BotCreateSection from '@/components/events/BotCreateSection';
+import { VibeFooter, VibeNavbar } from '@/components/vibe';
 
 export default function BotPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#060A1C] text-slate-900 dark:text-[#F3F4F6] font-sans transition-colors duration-200 selection:bg-[#0038A8] dark:selection:bg-[#08B9F5] selection:text-white">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-page text-ink font-sans">
+      <VibeNavbar />
 
-      <main className="flex-1 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-12 w-full overflow-x-hidden">
-        {/* Create an event as easily as sending a text section */}
-        <div className="w-full">
-          <BotCreateSection />
-        </div>
+      <main className="flex-1 max-w-[1120px] mx-auto px-4 sm:px-6 pt-4 pb-24 md:pb-12 w-full overflow-x-hidden">
+        <BotCreateSection />
       </main>
 
-      <Footer />
+      <VibeFooter />
     </div>
   );
 }
-

@@ -1,20 +1,34 @@
 'use client';
 
-import React, { Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { RefreshCw } from 'lucide-react';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import WhatsOnFeed from '@/components/events/WhatsOnFeed';
 import { CallbackHandler } from '@/components/auth/CallbackHandler';
 import ProductWalkthrough from '@/components/walkthrough/ProductWalkthrough';
 import FloatingBotDrawer from '@/components/bot/FloatingBotDrawer';
+import { BearLoader, SplashScreen, VibeFooter, VibeNavbar } from '@/components/vibe';
+
+const SPLASH_SEEN_KEY = 'vibe_splash_seen_v1';
 
 function LandingPageContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const codeParam = searchParams.get('code');
 
-  // If returning from OAuth (?code=...), seamlessly execute session verification & dashboard redirect
+  const [showSplash, setShowSplash] = useState(false);
+  const [checkedSplash, setCheckedSplash] = useState(false);
+
+  useEffect(() => {
+    try {
+      const seen = window.localStorage.getItem(SPLASH_SEEN_KEY) === '1';
+      setShowSplash(!seen);
+    } catch {
+      setShowSplash(false);
+    } finally {
+      setCheckedSplash(true);
+    }
+  }, []);
+
   if (codeParam) {
     return (
       <CallbackHandler
@@ -24,20 +38,46 @@ function LandingPageContent() {
     );
   }
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#050505] text-[#F3F4F6] font-sans selection:bg-[#08B9F5] selection:text-white overflow-x-clip">
-      <Navbar />
+  const dismissSplash = () => {
+    try {
+      window.localStorage.setItem(SPLASH_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    setShowSplash(false);
+  };
 
-      <main className="flex-1 w-full pt-2.5 sm:pt-3.5 pb-28 md:pb-8">
+  if (!checkedSplash) {
+    return (
+      <div className="min-h-screen bg-page flex items-center justify-center p-6">
+        <BearLoader label="Loading Vibe..." />
+      </div>
+    );
+  }
+
+  if (showSplash) {
+    return (
+      <SplashScreen
+        onContinue={dismissSplash}
+        onSignIn={() => {
+          dismissSplash();
+          router.push('/login');
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-page text-ink font-sans selection:bg-brand-surface selection:text-ink overflow-x-clip">
+      <VibeNavbar />
+
+      <main className="flex-1 w-full">
         <WhatsOnFeed />
       </main>
 
-      <Footer />
+      <VibeFooter />
 
-      {/* Product Walkthrough Spotlight Tour */}
       <ProductWalkthrough />
-
-      {/* Floating Vibe AI Bot Button & Animated Slide-over Drawer */}
       <FloatingBotDrawer />
     </div>
   );
@@ -47,11 +87,8 @@ export default function LandingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-[#08B9F5]" />
-            <p className="text-xs font-bold text-white/50 tracking-wider uppercase">Loading Vibe...</p>
-          </div>
+        <div className="min-h-screen bg-page flex items-center justify-center p-6">
+          <BearLoader label="Loading Vibe..." />
         </div>
       }
     >

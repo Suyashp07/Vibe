@@ -1,33 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
+import { Figtree, Unbounded } from 'next/font/google';
 import './globals.css';
 
-const inter = localFont({
-  src: './fonts/Inter-Variable.woff2',
-  variable: '--font-inter',
+const figtree = Figtree({
+  subsets: ['latin'],
+  variable: '--font-figtree',
   display: 'swap',
-  weight: '100 900',
+  weight: ['400', '500', '600', '700'],
 });
 
-const bricolage = localFont({
-  src: './fonts/BricolageGrotesque-Variable.woff2',
-  variable: '--font-bricolage',
+const unbounded = Unbounded({
+  subsets: ['latin'],
+  variable: '--font-unbounded',
   display: 'swap',
-  weight: '400 800',
+  weight: ['600', '700', '900'],
 });
-
-const outfit = localFont({
-  src: './fonts/Outfit-Variable.woff2',
-  variable: '--font-outfit',
-  display: 'swap',
-  weight: '400 700',
-});
-
 
 import PWARegister from '@/components/pwa/PWARegister';
 import AutoLocationDetector from '@/components/location/AutoLocationDetector';
 import SmoothScroll from '@/components/common/SmoothScroll';
-import AmbientBackground from '@/components/common/AmbientBackground';
 import { ThemeProvider } from '@/components/common/ThemeContext';
 import ScrollResetManager from '@/components/common/ScrollResetManager';
 import PlatformTelemetry from '@/components/common/PlatformTelemetry';
@@ -38,10 +29,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
-    { media: '(prefers-color-scheme: dark)', color: '#081426' },
-  ],
+  themeColor: '#F5F1FA',
 };
 
 const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://vibe.swaniki.com').replace(/\/$/, '');
@@ -189,7 +177,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`light ${inter.variable} ${bricolage.variable} ${outfit.variable}`}
+      className={`light ${figtree.variable} ${unbounded.variable}`}
     >
       <head>
         {/* Google Knowledge Graph & Structured Data */}
@@ -248,10 +236,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[#081426] text-[#F8FAFC] antialiased pb-16 md:pb-0 selection:bg-[#08B9F5] selection:text-white relative">
+      <body className="min-h-screen bg-page text-ink font-sans antialiased pb-16 md:pb-0 selection:bg-brand-surface selection:text-ink relative">
         <ThemeProvider>
           <ScrollResetManager />
-          <AmbientBackground />
           <SmoothScroll>
             <div className="relative z-10">
               {children}

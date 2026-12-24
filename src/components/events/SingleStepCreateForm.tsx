@@ -1,480 +1,162 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Upload,
+  ArrowRight,
   Calendar,
-  Clock,
-  MapPin,
-  Globe,
-  Ticket,
-  Link2,
-  Users,
-  CheckCircle2,
-  AlertCircle,
-  ImageIcon,
-  Loader2,
-  ShieldCheck,
-  Lock,
-  Eye,
-  Wand2,
-  Plus,
-  Trash2,
-  ExternalLink,
-  HelpCircle,
   Check,
-  Mail,
-  Phone,
-  Utensils,
-  Shirt,
+  Clock,
+  Globe,
+  Lock,
+  MapPin,
   Sparkles,
-  SlidersHorizontal,
-  PenLine,
-  FileText,
-  X,
-  Zap,
-  Shuffle,
-  ChevronDown,
-  ChevronUp
+  Upload,
+  Users,
+  Wand2,
 } from 'lucide-react';
 import { EventItem } from '@/types';
 import { saveEvent } from '@/lib/store';
 import { useAuth } from '@/lib/auth';
-import { POPULAR_CITIES, INDIAN_CITIES } from '@/lib/location';
+import { POPULAR_CITIES } from '@/lib/location';
+import {
+  AvatarCircle,
+  Button,
+  Input,
+  StatusPill,
+  TextArea,
+} from '@/components/vibe';
 
-// Curated high-res dynamic themes for instant cover selection (110+ aesthetic choices)
-const CATEGORY_PRESETS: Record<string, string[]> = {
-  'Tech & AI': [
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1200&auto=format&fit=crop&q=80',
-  ],
-  Music: [
-    'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=1200&auto=format&fit=crop&q=80',
-  ],
-  Comedy: [
-    'https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1469488865564-c2de10f69f96?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514306191717-452ec28c7814?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1485579149621-3123dd979885?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Food & Drinks': [
-    'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1538488881523-298a009c3905?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Wellness & Fitness': [
-    'https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1627993077759-994c979cf667?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1599474924187-334a4ae5bd3c?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1515023115689-589c33041d3c?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Culture & Baithak': [
-    'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1469488865564-c2de10f69f96?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517824806704-9040b037703b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Gaming & Esports': [
-    'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1580541832626-2a7131ee809f?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511193311914-0346f16efe90?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Art & Exhibitions': [
-    'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1544967082-d9d25d867d66?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1561055657-b9e0bf0fa360?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Workshops & Masterclasses': [
-    'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1460518451282-72992a605fe6?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Private Salons & Dinners': [
-    'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1200&auto=format&fit=crop&q=80',
-  ],
-  'Sports & Outdoors': [
-    'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1534158914592-062992fbe900?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&auto=format&fit=crop&q=80',
-  ],
-  Nightlife: [
-    'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1200&auto=format&fit=crop&q=80',
-  ],
-  Other: [
-    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1469488865564-c2de10f69f96?w=1200&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&auto=format&fit=crop&q=80',
-  ],
-};
+const STEP_LABELS = ['What', 'When', 'Where', 'Design'] as const;
 
-const CATEGORIES = [
-  'Tech & AI',
-  'Music',
-  'Comedy',
-  'Food & Drinks',
-  'Wellness & Fitness',
-  'Culture & Baithak',
-  'Gaming & Esports',
-  'Art & Exhibitions',
-  'Workshops & Masterclasses',
-  'Private Salons & Dinners',
-  'Sports & Outdoors',
-  'Nightlife',
-  'Other',
+const CATEGORY_CARDS = [
+  { id: 'Parties', subtitle: 'House parties & rooftop hangs', photo: '/assets/vibe-covers/party_dancing_mumbai_1797928431327.jpg' },
+  { id: 'Sports', subtitle: 'Turf football, cricket & courts', photo: '/assets/vibe-covers/football_turf_india_1798013428474.jpg' },
+  { id: 'Comedy', subtitle: 'Stand-up mics & showcase rooms', photo: '/assets/vibe-covers/comedy_standup_india_1798013431858.jpg' },
+  { id: 'Stargazing', subtitle: 'Telescopes & hilltop camps', photo: '/assets/vibe-covers/stargazing_camp_india_1798013431342.jpg' },
+  { id: 'Meetups', subtitle: 'Supper clubs & creative hangs', photo: '/assets/vibe-covers/rooftop_dinner_bangalore_1797928431923.jpg' },
+  { id: 'Music', subtitle: 'Live indie gigs & vinyl nights', photo: '/assets/vibe-covers/live_gig_indie_1797928432758.jpg' },
+] as const;
+
+const CITY_CARDS = [
+  { city: 'Mumbai', spot: 'Bandra · Pali Hill', photo: '/assets/vibe-covers/party_dancing_mumbai_1797928431327.jpg' },
+  { city: 'Bengaluru', spot: 'Indiranagar · Koramangala', photo: '/assets/vibe-covers/rooftop_dinner_bangalore_1797928431923.jpg' },
+  { city: 'New Delhi', spot: 'Hauz Khas · GK', photo: '/assets/vibe-covers/house_party_delhi_1797928434305.jpg' },
+  { city: 'Goa', spot: 'Assagao · Anjuna', photo: '/assets/vibe-covers/terrace_cheers_goa_1797928433548.jpg' },
+  { city: 'Pune', spot: 'Koregaon Park', photo: '/assets/vibe-covers/vinyl_dj_night_1797928436164.jpg' },
+] as const;
+
+const COVER_OPTIONS = [
+  { label: 'Dancefloor', src: '/assets/vibe-covers/party_dancing_mumbai_1797928431327.jpg' },
+  { label: 'Rooftop', src: '/assets/vibe-covers/rooftop_dinner_bangalore_1797928431923.jpg' },
+  { label: 'House Hang', src: '/assets/vibe-covers/house_party_delhi_1797928434305.jpg' },
+  { label: 'Live Gig', src: '/assets/vibe-covers/live_gig_indie_1797928432758.jpg' },
+  { label: 'Terrace', src: '/assets/vibe-covers/terrace_cheers_goa_1797928433548.jpg' },
+  { label: 'Vinyl Night', src: '/assets/vibe-covers/vinyl_dj_night_1797928436164.jpg' },
+  { label: 'Football', src: '/assets/vibe-covers/football_turf_india_1798013428474.jpg' },
+  { label: 'Comedy', src: '/assets/vibe-covers/comedy_standup_india_1798013431858.jpg' },
 ];
 
-const ALL_PRESETS_FLAT: string[] = Array.from(
-  new Set(Object.values(CATEGORY_PRESETS).reduce((acc, curr) => acc.concat(curr), []))
-);
+const QUICK_AI_PROMPTS = [
+  'Rooftop vinyl & spritz night in Bandra',
+  '5v5 floodlight turf football in Indiranagar',
+  'Intimate stand-up comedy night in Hauz Khas',
+];
 
-interface SingleStepCreateFormProps {
-  mode?: 'ai' | 'manual';
+function getDefaultDateISO(): string {
+  const d = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+  return d.toISOString().split('T')[0];
 }
 
-export default function SingleStepCreateForm({ mode = 'manual' }: SingleStepCreateFormProps) {
+export default function SingleStepCreateForm({ mode = 'manual' }: { mode?: 'manual' | 'ai' }) {
   const router = useRouter();
   const { profile } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const aiPosterInputRef = useRef<HTMLInputElement>(null);
 
-  // UI States
-  const [showMobilePreview, setShowMobilePreview] = useState(false);
-  const [showAiAutofill, setShowAiAutofill] = useState(mode === 'ai');
+  const [step, setStep] = useState<number>(0);
+  const [previewMode, setPreviewMode] = useState<'card' | 'page'>('card');
 
-  // AI Extraction Input State
-  const [aiUrl, setAiUrl] = useState('');
-  const [aiText, setAiText] = useState('');
-  const [aiPosterBase64, setAiPosterBase64] = useState<string | null>(null);
-  const [aiPosterName, setAiPosterName] = useState<string | null>(null);
-  const [isExtractingAi, setIsExtractingAi] = useState(false);
-  const [aiSuccessMsg, setAiSuccessMsg] = useState<string | null>(null);
+  // Form state
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
 
-  // Section 1: Basic Details
+  const [category, setCategory] = useState('Parties');
   const [title, setTitle] = useState('');
   const [tagline, setTagline] = useState('');
-  const [category, setCategory] = useState('Tech & AI');
-  const [isPublic, setIsPublic] = useState(true);
   const [description, setDescription] = useState('');
-  const [isEnhancing, setIsEnhancing] = useState(false);
-  const [polishSuccess, setPolishSuccess] = useState(false);
 
-  // Section 2: Date & Location
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const defaultDateStr = tomorrow.toISOString().split('T')[0];
+  const [date, setDate] = useState(getDefaultDateISO);
+  const [startTime, setStartTime] = useState('20:00');
+  const [endTime, setEndTime] = useState('23:30');
+  const [capacity, setCapacity] = useState('40');
+  const [priceInr, setPriceInr] = useState('');
 
-  const [date, setDate] = useState(defaultDateStr);
-  const [startTime, setStartTime] = useState('18:00');
-  const [endTime, setEndTime] = useState('21:00');
   const [eventType, setEventType] = useState<'in-person' | 'online'>('in-person');
-  const [city, setCity] = useState('Mumbai');
+  const [city, setCity] = useState('Bengaluru');
   const [venueName, setVenueName] = useState('');
   const [onlineUrl, setOnlineUrl] = useState('');
+  const [isPublic, setIsPublic] = useState(true);
 
-  // Section 3: Cover & Media
-  const [coverUrl, setCoverUrl] = useState(CATEGORY_PRESETS['Tech & AI'][0]);
-  const [customCoverUrl, setCustomCoverUrl] = useState('');
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
-  const [selectedPresetTab, setSelectedPresetTab] = useState<string>('Match Category');
-  const [showAllPresets, setShowAllPresets] = useState(false);
-  const [imageUrlInput, setImageUrlInput] = useState('');
-
-  // Section 4: Tickets & Passes
-  const [ticketingMode, setTicketingMode] = useState<'free' | 'paid' | 'external'>('free');
-  const [priceInr, setPriceInr] = useState('499');
-  const [externalUrl, setExternalUrl] = useState('');
-  const [externalPrice, setExternalPrice] = useState('₹499');
-  const [capacity, setCapacity] = useState('50');
-  const [approvalMode, setApprovalMode] = useState<'instant' | 'inspection'>('instant');
-
-  // Attendee questions & confirmations
-  const [askPhone, setAskPhone] = useState(true);
-  const [askPlusOne, setAskPlusOne] = useState(false);
+  const [coverUrl, setCoverUrl] = useState<string>(COVER_OPTIONS[0].src);
+  const [askPlusOne, setAskPlusOne] = useState(true);
   const [askDietary, setAskDietary] = useState(false);
-  const [askTshirt, setAskTshirt] = useState(false);
-  const [confirmationMessage, setConfirmationMessage] = useState('');
+  const [approvalRequired, setApprovalRequired] = useState(false);
 
-  // Custom question builder
-  const [customQuestions, setCustomQuestions] = useState<
-    Array<{ id: string; question: string; type: 'text' | 'choice'; options?: string[]; required: boolean }>
-  >([]);
-  const [newQuestionText, setNewQuestionText] = useState('');
-  const [newQuestionRequired, setNewQuestionRequired] = useState(false);
-
-  // Form submission & error states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Update cover when category changes if user hasn't uploaded a custom flyer
-  const handleCategoryChange = (newCat: string) => {
-    setCategory(newCat);
-    if (!uploadedFileName && !customCoverUrl) {
-      const presets = CATEGORY_PRESETS[newCat] || CATEGORY_PRESETS['Tech & AI'];
-      setCoverUrl(presets[0]);
-    }
-  };
-
-  // Filtered preset choices based on selected preset category tab
-  const displayedPresets = React.useMemo(() => {
-    if (selectedPresetTab === 'Match Category') {
-      return CATEGORY_PRESETS[category] || CATEGORY_PRESETS['Tech & AI'];
-    }
-    if (selectedPresetTab === 'All') {
-      return ALL_PRESETS_FLAT;
-    }
-    return CATEGORY_PRESETS[selectedPresetTab] || CATEGORY_PRESETS['Tech & AI'];
-  }, [selectedPresetTab, category]);
-
-  const handleShuffleCover = () => {
-    const pool = displayedPresets.length > 0 ? displayedPresets : ALL_PRESETS_FLAT;
-    const randomPick = pool[Math.floor(Math.random() * pool.length)];
-    if (randomPick) {
-      setCoverUrl(randomPick);
-      setCustomCoverUrl('');
-      setUploadedFileName(null);
-    }
-  };
-
-  const handleApplyImageUrl = (urlToApply?: string) => {
-    const target = (urlToApply ?? imageUrlInput).trim();
-    if (!target) return;
-    if (!target.startsWith('http://') && !target.startsWith('https://') && !target.startsWith('data:image/')) {
-      setErrorMsg('Please enter a valid image URL starting with https://');
-      return;
-    }
-    setCoverUrl(target);
-    setCustomCoverUrl(target);
-    setUploadedFileName(null);
-  };
-
-  // Upload custom cover file
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, isAiPoster: boolean = false) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('Image size must be under 5MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      if (isAiPoster) {
-        setAiPosterBase64(result);
-        setAiPosterName(file.name);
-      } else {
-        setCoverUrl(result);
-        setUploadedFileName(file.name);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  // 1-Click AI Auto-Fill Trigger
-  const handleExtractWithAI = async () => {
-    if (!aiUrl.trim() && !aiPosterBase64 && !aiText.trim()) {
-      setErrorMsg('Please upload a poster flyer, enter an event link, or write a short description.');
-      return;
-    }
-
-    setIsExtractingAi(true);
+  const handleAiQuickFill = async (promptOverride?: string) => {
+    const prompt = (promptOverride ?? aiPrompt).trim();
+    if (!prompt) return;
+    setAiLoading(true);
     setErrorMsg(null);
-    setAiSuccessMsg(null);
-
-    try {
-      const res = await fetch('/api/events/ai-create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: aiUrl.trim() || undefined,
-          poster_image: aiPosterBase64 || undefined,
-          prompt: aiText.trim() || undefined,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'AI Extraction failed');
-
-      if (data.title) setTitle(data.title);
-      if (data.tagline) setTagline(data.tagline);
-      if (data.description) setDescription(data.description);
-      if (data.category && CATEGORIES.includes(data.category)) {
-        setCategory(data.category);
-      }
-      if (data.city) setCity(data.city);
-      if (data.venue_name) setVenueName(data.venue_name);
-      if (data.date) setDate(data.date);
-      if (data.start_time) setStartTime(data.start_time);
-      if (data.end_time) setEndTime(data.end_time);
-      if (data.cover_image_url) setCoverUrl(data.cover_image_url);
-
-      setAiSuccessMsg('✨ Event details auto-filled successfully! Review and customize below.');
-      setShowAiAutofill(false);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Could not extract event info.');
-    } finally {
-      setIsExtractingAi(false);
-    }
-  };
-
-  // AI Description Enhancement
-  const handlePolishDescription = async () => {
-    if (!title.trim() && !description.trim()) {
-      setErrorMsg('Please enter an event title or basic draft first.');
-      return;
-    }
-
-    setIsEnhancing(true);
-    setErrorMsg(null);
-
     try {
       const res = await fetch('/api/ai/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: `Enhance and polish this event description for an urban Indian audience on Vibe. Make it evocative, clear, stylish, and engaging.
-Event Title: ${title}
-Category: ${category}
-City: ${city}
-Current Draft: ${description || tagline}`,
-          type: 'description',
-        }),
+        body: JSON.stringify({ prompt, city, mode: 'full' }),
       });
-
-      const data = await res.json();
-      if (data.text) {
-        setDescription(data.text);
-        setPolishSuccess(true);
-        setTimeout(() => setPolishSuccess(false), 3000);
+      if (res.ok) {
+        const data = await res.json();
+        const gen = data?.event || data?.data || data;
+        if (gen?.title) setTitle(gen.title);
+        if (gen?.tagline) setTagline(gen.tagline);
+        if (gen?.description) setDescription(gen.description);
+        if (gen?.location_name) setVenueName(gen.location_name);
+        if (gen?.city) setCity(gen.city);
+        if (gen?.category) setCategory(gen.category);
       }
     } catch {
-      setErrorMsg('Failed to enhance description with AI.');
+      // Fallback: use prompt directly as title seed
+      if (!title.trim()) setTitle(prompt.slice(0, 60));
     } finally {
-      setIsEnhancing(false);
+      setAiLoading(false);
     }
   };
 
-  // Add Custom Question
-  const handleAddQuestion = () => {
-    if (!newQuestionText.trim()) return;
-    setCustomQuestions((prev) => [
-      ...prev,
-      {
-        id: `q-${Date.now()}`,
-        question: newQuestionText.trim(),
-        type: 'text',
-        required: newQuestionRequired,
-      },
-    ]);
-    setNewQuestionText('');
-    setNewQuestionRequired(false);
+  const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setCoverUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
-  // Remove Custom Question
-  const handleRemoveQuestion = (index: number) => {
-    setCustomQuestions((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  // Form Submit Handler
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setErrorMsg(null);
 
     if (!title.trim()) {
-      setErrorMsg('Please enter an event title.');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setErrorMsg('Please give your event a title.');
+      setStep(0);
       return;
     }
 
     setIsSubmitting(true);
-
     try {
       const slug =
         title
@@ -495,13 +177,14 @@ Current Draft: ${description || tagline}`,
         organizer_logo: profile?.avatar_url,
         slug,
         title: title.trim(),
-        tagline: tagline.trim() || 'Join us for a curated experience',
+        tagline: tagline.trim() || 'Join us for a curated gathering',
         description: description.trim() || 'Join us for this gathering.',
         cover_image_url: coverUrl,
+        category,
         template: 'grove',
         theme: {
           palette: 'forest',
-          font: 'Inter',
+          font: 'Unbounded',
           bg_style: 'solid',
           button_style: 'pill',
         },
@@ -512,7 +195,7 @@ Current Draft: ${description || tagline}`,
           faq: true,
         },
         event_type: eventType,
-        location_name: eventType === 'online' ? 'Online Event' : (venueName.trim() || city),
+        location_name: eventType === 'online' ? 'Online Event' : venueName.trim() || city,
         location_address:
           eventType === 'online'
             ? onlineUrl.trim() || 'Virtual Link Provided Upon RSVP'
@@ -521,45 +204,31 @@ Current Draft: ${description || tagline}`,
         start_at: startDateTime,
         end_at: endDateTime,
         timezone: 'Asia/Kolkata',
-        capacity: Number(capacity) || 50,
+        capacity: Number(capacity) || 40,
         is_public: isPublic,
         is_private: !isPublic,
         visibility: isPublic ? 'public' : 'private',
         status: 'live',
-        ai_generated: false,
-        source_type: ticketingMode === 'external' ? 'external' : 'native',
-        is_external: ticketingMode === 'external',
-        external_ticket_url: ticketingMode === 'external' ? externalUrl.trim() : undefined,
-        external_price_text:
-          ticketingMode === 'external'
-            ? externalPrice.trim()
-            : Number(priceInr) > 0
-            ? `₹${priceInr}`
-            : 'Free Entry',
+        ai_generated: mode === 'ai',
+        source_type: 'native',
+        is_external: false,
+        external_price_text: Number(priceInr) > 0 ? `₹${priceInr}` : 'Free Entry',
         faq: [
           {
             q: 'What is the entry policy?',
-            a: isPublic
-              ? 'Open registration via Vibe.'
-              : 'This is a private, personal invite gathering.',
-          },
-          {
-            q: 'Is registration required?',
-            a: 'Yes, please RSVP in advance to secure your entry pass.',
+            a: isPublic ? 'Open registration via Vibe.' : 'Private invite-only gathering.',
           },
         ],
         rsvp_form_config: {
           ask_plus_one: askPlusOne,
           ask_dietary: askDietary,
-          ask_tshirt: askTshirt,
-          ask_phone: askPhone,
-          waitlist_enabled: approvalMode === 'inspection',
-          approval_required: approvalMode === 'inspection',
-          confirmation_message:
-            approvalMode === 'inspection'
-              ? 'Your RSVP request has been received. The host will review and confirm your invite pass shortly.'
-              : confirmationMessage.trim() || 'Your pass is confirmed. See you there.',
-          custom_questions: customQuestions.map((q) => q.question),
+          ask_tshirt: false,
+          ask_phone: false,
+          waitlist_enabled: approvalRequired,
+          approval_required: approvalRequired,
+          confirmation_message: approvalRequired
+            ? 'Your RSVP request has been received. The host will confirm shortly.'
+            : 'Your pass is confirmed. See you there.',
           is_private: !isPublic,
           visibility: isPublic ? 'public' : 'private',
         },
@@ -570,424 +239,306 @@ Current Draft: ${description || tagline}`,
       saveEvent(newEvent);
       router.push(`/${newEvent.slug}`);
     } catch (err: any) {
-      console.error('Error creating event:', err);
-      setErrorMsg(err.message || 'Failed to save event. Please try again.');
-    } finally {
+      setErrorMsg(err.message || 'Could not publish event.');
       setIsSubmitting(false);
     }
   };
 
-  const mapSearchQuery =
-    (venueName ? `${venueName}, ` : '') + (eventType === 'online' ? 'Online' : city);
+  const formattedDatePreview = (() => {
+    try {
+      const d = new Date(`${date}T${startTime}:00`);
+      return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    } catch {
+      return date;
+    }
+  })();
 
   return (
-    <div className="studio-workspace-container max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-32 md:pb-24">
-      {/* Top Header & Breadcrumb */}
-      <div className="mb-6">
-        <Link
-          href="/create"
-          className="inline-flex items-center gap-1.5 text-xs text-[#64748B] hover:text-[#0F172A] mb-3 transition-colors font-medium"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Creation Options</span>
-        </Link>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
-              Custom Event Studio
-            </h1>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
-              Configure your gathering details, location, schedule, ticketing, and guest pass settings all in one place.
-            </p>
-          </div>
-
-          {/* Quick AI Auto-fill trigger */}
-          <button
-            type="button"
-            onClick={() => setShowAiAutofill(!showAiAutofill)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer border shrink-0 ${
-              showAiAutofill
-                ? 'bg-[#075CE5] text-white border-[#075CE5]'
-                : 'bg-white hover:bg-[#FAF8F5] text-[#0F172A] border-[#E2E8F0] hover:border-[#075CE5]/50'
-            }`}
-          >
-            <Sparkles className={`w-3.5 h-3.5 ${showAiAutofill ? 'fill-white' : 'text-[#075CE5]'}`} />
-            <span>{showAiAutofill ? 'Close AI Auto-Fill' : '⚡ Auto-Fill with AI'}</span>
-          </button>
+    <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 pt-5 pb-28 md:pb-16 space-y-6">
+      {/* Top Bar: Header + 1-Click Poster/URL Link + Step Pills */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl sm:text-4xl text-ink leading-tight">
+            Host an event
+          </h1>
+          <p className="text-xs sm:text-sm text-ink-secondary">
+            Pick a vibe, set the time &amp; spot, and publish your RSVP page in under a minute.
+          </p>
         </div>
+
+        <Link href="/create/ai" className="shrink-0">
+          <Button variant="secondary" size="sm">
+            <Wand2 className="w-4 h-4 text-violet" aria-hidden="true" />
+            <span>Import flyer or URL with AI</span>
+          </Button>
+        </Link>
       </div>
 
-      {/* AI Extraction Workstation (Collapsible drawer) */}
-      {showAiAutofill && (
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#075CE5]/40 shadow-lg shadow-[#075CE5]/5 mb-6 space-y-4 animate-in fade-in zoom-in-95">
-          <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#075CE5]/10 text-[#075CE5] flex items-center justify-center">
-                <Wand2 className="w-4 h-4" />
-              </span>
-              <div>
-                <h2 className="text-sm font-bold text-[#0F172A]">AI Instant Autofill</h2>
-                <p className="text-[11px] text-[#64748B]">Drop a flyer or paste a link to populate all fields</p>
-              </div>
-            </div>
+      {/* 4-Step Progress Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 vibe-no-scrollbar" role="tablist">
+        {STEP_LABELS.map((label, idx) => {
+          const active = step === idx;
+          const completed = step > idx;
+          return (
             <button
+              key={label}
               type="button"
-              onClick={() => setShowAiAutofill(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStep(idx)}
+              className={`vibe-focus min-h-[42px] px-5 rounded-full text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                active
+                  ? 'bg-ink text-white'
+                  : completed
+                    ? 'bg-violet text-white'
+                    : 'bg-card text-ink-secondary border border-brand-surface hover:bg-soft-circle'
+              }`}
             >
-              <X className="w-4 h-4" />
+              <span>{idx + 1}. {label}</span>
+              {completed ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : null}
             </button>
-          </div>
+          );
+        })}
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Option A: Event Webpage Link
-              </label>
-              <div className="relative">
-                <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-                <input
-                  type="url"
-                  placeholder="https://in.bookmyshow.com/... or https://lu.ma/..."
-                  value={aiUrl}
-                  onChange={(e) => setAiUrl(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Option B: Event Poster Flyer (Vision OCR)
-              </label>
-              <input
-                ref={aiPosterInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFileUpload(e, true)}
-              />
-              <button
-                type="button"
-                onClick={() => aiPosterInputRef.current?.click()}
-                className="w-full py-2 px-3.5 border border-dashed border-[#CBD5E1] hover:border-[#0F172A] rounded-xl bg-[#F8FAFC] text-xs font-medium text-[#475569] hover:text-[#0F172A] transition-colors flex items-center justify-center gap-2 cursor-pointer h-[38px]"
-              >
-                <Upload className="w-3.5 h-3.5 text-[#64748B]" />
-                <span className="truncate">
-                  {aiPosterName ? `Attached: ${aiPosterName}` : 'Upload Poster Image'}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] text-[#94A3B8]">Supports BookMyShow, Luma, District, Instagram flyers</span>
-            <button
-              type="button"
-              onClick={handleExtractWithAI}
-              disabled={isExtractingAi || (!aiUrl.trim() && !aiPosterBase64 && !aiText.trim())}
-              className="py-2 px-4 rounded-xl bg-[#075CE5] hover:bg-[#00D5E8] text-white text-xs font-bold transition flex items-center gap-2 disabled:opacity-40 cursor-pointer shadow-sm"
-            >
-              {isExtractingAi ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Extracting...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-3.5 h-3.5 fill-white" />
-                  <span>Extract Details</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {aiSuccessMsg && (
-            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-              <span>{aiSuccessMsg}</span>
-            </div>
-          )}
+      {errorMsg ? (
+        <div role="alert" className="rounded-input bg-pink/40 border border-pink p-4 text-xs sm:text-sm font-semibold text-ink">
+          {errorMsg}
         </div>
-      )}
+      ) : null}
 
-      {/* Global Error Banner */}
-      {errorMsg && (
-        <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2 animate-in fade-in">
-          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-          <span className="flex-1">{errorMsg}</span>
-          <button type="button" onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-red-700">
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Split Studio Grid: Left All-in-One Form (7 cols) + Right Live Preview (5 cols) */}
+      {/* Main 2-Column Layout matching /newfrontend CreateEventScreen */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left Column: Comprehensive Single-Stage Form */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* ========================================================================= */}
-          {/* SECTION 1: Details & Story                                                */}
-          {/* ========================================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#08B9F5]/10 text-[#08B9F5] border border-[#08B9F5]/25 flex items-center justify-center text-xs font-bold">1</span>
-                  <span>General Information</span>
-                </h3>
-                <p className="text-xs text-[#64748B] ml-8">Core identity and discovery settings</p>
-              </div>
-              <span className="text-[11px] font-semibold text-[#075CE5]">Required</span>
-            </div>
-
-            {/* Event Visibility */}
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Event Visibility
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsPublic(true)}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
-                    isPublic
-                      ? 'border-[#0F172A] bg-[#F8FAFC] shadow-xs'
-                      : 'border-[#E2E8F0] bg-white hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                      isPublic ? 'bg-[#0F172A] text-white' : 'bg-[#F1F5F9] text-[#64748B]'
-                    }`}
+        {/* LEFT COLUMN: Builder Steps (7 cols) */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* STEP 1: WHAT */}
+          {step === 0 ? (
+            <div className="vibe-surface-paper rounded-card p-5 sm:p-7 space-y-6">
+              {/* Milo AI Quick-Fill */}
+              <div className="vibe-surface-lavender rounded-card-sm p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-violet" aria-hidden="true" />
+                  <span className="text-xs font-bold text-ink uppercase tracking-wider">
+                    Draft with Milo AI
+                  </span>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="e.g. Rooftop vinyl night in Bandra this Saturday..."
+                    className="vibe-focus flex-1 min-h-[44px] px-4 rounded-full bg-card border border-brand-surface text-xs sm:text-sm text-ink placeholder:text-ink-secondary/60"
+                  />
+                  <Button
+                    variant="violet"
+                    size="sm"
+                    loading={aiLoading}
+                    onClick={() => handleAiQuickFill()}
                   >
-                    <Globe className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-[#0F172A]">Public Event</div>
-                    <div className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
-                      Listed on discovery feed. Visible to attendees in your city.
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsPublic(false)}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
-                    !isPublic
-                      ? 'border-[#0F172A] bg-[#F8FAFC] shadow-xs'
-                      : 'border-[#E2E8F0] bg-white hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                      !isPublic ? 'bg-[#0F172A] text-white' : 'bg-[#F1F5F9] text-[#64748B]'
-                    }`}
-                  >
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-[#0F172A]">Private Event (Invite Only)</div>
-                    <div className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
-                      Unlisted from public feeds. Accessible strictly via direct link.
-                    </div>
-                  </div>
-                </button>
+                    Auto-fill
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_AI_PROMPTS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setAiPrompt(preset);
+                        handleAiQuickFill(preset);
+                      }}
+                      className="text-[11px] font-semibold px-3 py-1 rounded-full bg-card/85 text-ink hover:bg-card transition-colors cursor-pointer"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Event Title */}
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1">
-                Event Title *
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Mumbai Design & Chai Mixer"
+              {/* Category Photo Cards */}
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-ink">Pick a category</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {CATEGORY_CARDS.map((cat) => {
+                    const active = category === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          setCategory(cat.id);
+                          setCoverUrl(cat.photo);
+                        }}
+                        className={`vibe-focus relative h-24 rounded-input overflow-hidden text-left border-2 transition-all cursor-pointer ${
+                          active ? 'border-violet ring-2 ring-violet' : 'border-transparent opacity-90 hover:opacity-100'
+                        }`}
+                      >
+                        <img src={cat.photo} alt={cat.id} className="absolute inset-0 w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-ink/55" />
+                        <div className="relative z-10 h-full p-3 flex flex-col justify-end">
+                          <span className="text-xs font-bold text-white">{cat.id}</span>
+                          <span className="text-[10px] text-soft-circle truncate">{cat.subtitle}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Input
+                id="create-title"
+                label="Event title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white transition-colors"
+                placeholder="Friday rooftop vinyl session"
+                required
               />
-            </div>
 
-            {/* Category & Tagline */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Input
+                id="create-tagline"
+                label="One-line mood / tagline"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                placeholder="Warm string lights, good pours, and 90s disco edits."
+              />
 
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Tagline / Pitch
-                </label>
-                <input
-                  type="text"
-                  placeholder="A sharp 8-12 word description of the vibe"
-                  value={tagline}
-                  onChange={(e) => setTagline(e.target.value)}
-                  className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                />
-              </div>
-            </div>
-
-            {/* About the Experience */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-[#475569]">
-                  About the Experience
-                </label>
-                <button
-                  type="button"
-                  onClick={handlePolishDescription}
-                  disabled={isEnhancing}
-                  className="text-[11px] font-bold text-[#075CE5] hover:text-[#00D5E8] flex items-center gap-1 transition-colors cursor-pointer"
-                >
-                  {isEnhancing ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <Sparkles className="w-3 h-3" />
-                  )}
-                  <span>Polish with AI</span>
-                </button>
-              </div>
-              <textarea
-                rows={3}
-                placeholder="Share what guests can expect, the atmosphere, agenda, and why they should join..."
+              <TextArea
+                id="create-desc"
+                label="About the night"
+                rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white resize-none"
+                placeholder="Share the vibe, music, dress cue, or what guests should know..."
               />
-              {polishSuccess && (
-                <div className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>Description enhanced with AI!</span>
-                </div>
-              )}
-            </div>
-          </div>
 
-          {/* ========================================================================= */}
-          {/* SECTION 2: Date, Schedule & Venue                                         */}
-          {/* ========================================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#08B9F5]/10 text-[#08B9F5] border border-[#08B9F5]/25 flex items-center justify-center text-xs font-bold">2</span>
-                  <span>Date, Schedule & Venue</span>
-                </h3>
-                <p className="text-xs text-[#64748B] ml-8">Timings and physical or virtual location</p>
-              </div>
-              <span className="text-[11px] text-[#64748B]">Indian Standard Time (IST)</span>
-            </div>
-
-            {/* Date, Start Time & End Time on a Single Compact Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Event Date
-                </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8]" />
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full pl-9 pr-2.5 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Start Time
-                </label>
-                <div className="relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8]" />
-                  <input
-                    type="time"
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full pl-9 pr-2.5 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  End Time
-                </label>
-                <div className="relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8]" />
-                  <input
-                    type="time"
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full pl-9 pr-2.5 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                  />
-                </div>
+              <div className="flex justify-end">
+                <Button variant="primary" size="lg" onClick={() => setStep(1)}>
+                  <span>Next: When</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Button>
               </div>
             </div>
+          ) : null}
 
-            {/* Event Format Toggle: In-Person vs Online */}
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Gathering Format
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEventType('in-person')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    eventType === 'in-person'
-                      ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
-                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>In-Person Gathering</span>
-                </button>
+          {/* STEP 2: WHEN */}
+          {step === 1 ? (
+            <div className="vibe-surface-paper rounded-card p-5 sm:p-7 space-y-5">
+              <h2 className="font-display text-xl text-ink">Date, time &amp; capacity</h2>
 
-                <button
-                  type="button"
-                  onClick={() => setEventType('online')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    eventType === 'online'
-                      ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
-                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>Virtual / Online Stream</span>
-                </button>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Input
+                  id="create-date"
+                  label="Date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+                <Input
+                  id="create-start-time"
+                  label="Starts at"
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                />
+                <Input
+                  id="create-end-time"
+                  label="Ends at"
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  id="create-capacity"
+                  label="Guest capacity"
+                  type="number"
+                  min={1}
+                  value={capacity}
+                  onChange={(e) => setCapacity(e.target.value)}
+                  placeholder="40"
+                />
+                <Input
+                  id="create-price"
+                  label="Ticket price (₹, leave blank for Free)"
+                  type="number"
+                  min={0}
+                  value={priceInr}
+                  onChange={(e) => setPriceInr(e.target.value)}
+                  placeholder="Free"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <Button variant="secondary" onClick={() => setStep(0)}>
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </Button>
+                <Button variant="primary" size="lg" onClick={() => setStep(2)}>
+                  <span>Next: Where</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Button>
               </div>
             </div>
+          ) : null}
 
-            {/* In-Person Details */}
-            {eventType === 'in-person' ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#475569] mb-1">
-                      City
+          {/* STEP 3: WHERE */}
+          {step === 2 ? (
+            <div className="vibe-surface-paper rounded-card p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl text-ink">Where is it happening?</h2>
+                <div className="inline-flex rounded-full bg-page p-1">
+                  {(['in-person', 'online'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setEventType(t)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize cursor-pointer ${
+                        eventType === t ? 'bg-ink text-white' : 'text-ink-secondary'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {eventType === 'in-person' ? (
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {CITY_CARDS.map((c) => {
+                      const active = city.toLowerCase() === c.city.toLowerCase();
+                      return (
+                        <button
+                          key={c.city}
+                          type="button"
+                          onClick={() => setCity(c.city)}
+                          className={`vibe-focus relative h-20 rounded-input overflow-hidden text-left border-2 cursor-pointer ${
+                            active ? 'border-violet ring-2 ring-violet' : 'border-transparent opacity-90'
+                          }`}
+                        >
+                          <img src={c.photo} alt={c.city} className="absolute inset-0 w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-ink/55" />
+                          <div className="relative z-10 h-full p-2.5 flex flex-col justify-end">
+                            <span className="text-xs font-bold text-white">{c.city}</span>
+                            <span className="text-[10px] text-soft-circle truncate">{c.spot}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="create-city-select" className="block text-xs font-semibold text-ink">
+                      Or select any city
                     </label>
                     <select
+                      id="create-city-select"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
+                      className="vibe-focus w-full min-h-[48px] px-4 rounded-input bg-card border border-brand-surface text-sm text-ink"
                     >
                       {POPULAR_CITIES.map((c) => (
                         <option key={c.name} value={c.name}>
@@ -997,756 +548,213 @@ Current Draft: ${description || tagline}`,
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#475569] mb-1">
-                      Venue Name & Address
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Subko Coffee Roasters, Bandra West"
-                      value={venueName}
-                      onChange={(e) => setVenueName(e.target.value)}
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                    />
-                  </div>
-                </div>
-
-                {/* Google Maps Preview Embed */}
-                <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-red-500" />
-                      <span>Google Maps Coordinates</span>
-                    </span>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearchQuery)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-[#075CE5] hover:underline flex items-center gap-1"
-                    >
-                      <span>Open in Google Maps</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-
-                  <div className="h-28 w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-slate-100">
-                    <iframe
-                      title="Google Maps Location Preview"
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      loading="lazy"
-                      src={`https://maps.google.com/maps?q=${encodeURIComponent(mapSearchQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Virtual Meeting Link / Stream URL
-                </label>
-                <div className="relative">
-                  <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-                  <input
-                    type="url"
-                    placeholder="https://zoom.us/j/... or Google Meet link"
-                    value={onlineUrl}
-                    onChange={(e) => setOnlineUrl(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
+                  <Input
+                    id="create-venue"
+                    label="Venue / Neighbourhood"
+                    value={venueName}
+                    onChange={(e) => setVenueName(e.target.value)}
+                    placeholder="e.g. 12th Main Rooftop, Indiranagar"
                   />
-                </div>
-                <p className="text-[11px] text-[#64748B] mt-1">
-                  Secure link will only be revealed to confirmed guests upon RSVP.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* ========================================================================= */}
-          {/* SECTION 3: Poster & Media                                                 */}
-          {/* ========================================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9] gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#08B9F5]/10 text-[#08B9F5] border border-[#08B9F5]/25 flex items-center justify-center text-xs font-bold">3</span>
-                  <span>Event Cover & Flyer</span>
-                </h3>
-                <p className="text-xs text-[#64748B] ml-8">Preset curated artwork, custom flyer, or image URL</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleShuffleCover}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/15 text-[#0F172A] dark:text-white text-xs font-semibold transition cursor-pointer active:scale-95 shadow-2xs shrink-0"
-                title="Randomize cover"
-              >
-                <Shuffle className="w-3.5 h-3.5 text-[#08B9F5]" />
-                <span>🎲 Surprise Me</span>
-              </button>
-            </div>
-
-            {/* Curated Preset Themes for Selected Category */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#475569] dark:text-white/70">
-                    Instant Curated Presets
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-[#08B9F5]/15 text-[#08B9F5] border border-sky-100 dark:border-[#08B9F5]/30">
-                    {displayedPresets.length} choices
-                  </span>
-                </div>
-                <span className="text-[11px] text-[#64748B] dark:text-white/50">1-tap select</span>
-              </div>
-
-              {/* Category Filter Tabs */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2.5 scrollbar-none">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPresetTab('Match Category')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedPresetTab === 'Match Category'
-                      ? 'bg-[#08B9F5] text-white shadow-xs font-bold'
-                      : 'bg-slate-100 dark:bg-white/10 text-[#64748B] dark:text-white/70 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/15'
-                  }`}
-                  style={selectedPresetTab === 'Match Category' ? { color: '#FFFFFF' } : undefined}
-                >
-                  ⚡ Match ({category})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPresetTab('All')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedPresetTab === 'All'
-                      ? 'bg-[#08B9F5] text-white shadow-xs font-bold'
-                      : 'bg-slate-100 dark:bg-white/10 text-[#64748B] dark:text-white/70 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/15'
-                  }`}
-                  style={selectedPresetTab === 'All' ? { color: '#FFFFFF' } : undefined}
-                >
-                  ✨ All ({ALL_PRESETS_FLAT.length})
-                </button>
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedPresetTab(cat)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      selectedPresetTab === cat
-                        ? 'bg-[#08B9F5] text-white shadow-xs font-bold'
-                        : 'bg-slate-100 dark:bg-white/10 text-[#64748B] dark:text-white/70 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/15'
-                    }`}
-                    style={selectedPresetTab === cat ? { color: '#FFFFFF' } : undefined}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Presets Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {(showAllPresets ? displayedPresets : displayedPresets.slice(0, 8)).map((url, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => {
-                      setCoverUrl(url);
-                      setUploadedFileName(null);
-                      setCustomCoverUrl('');
-                    }}
-                    className={`relative aspect-[16/10] w-full min-h-[76px] sm:min-h-[88px] rounded-xl overflow-hidden border-2 transition-all cursor-pointer group shadow-2xs ${
-                      coverUrl === url
-                        ? 'border-[#08B9F5] ring-2 ring-[#08B9F5]/30 scale-[1.02]'
-                        : 'border-transparent hover:border-slate-300 opacity-90 hover:opacity-100'
-                    }`}
-                  >
-                    <Image src={url} alt={`Preset ${i + 1}`} fill className="object-cover group-hover:scale-105 transition duration-300" unoptimized />
-                    {coverUrl === url && (
-                      <div className="absolute inset-0 bg-[#08B9F5]/25 flex items-center justify-center">
-                        <div className="w-5 h-5 rounded-full bg-[#08B9F5] text-white flex items-center justify-center shadow-sm" style={{ color: '#FFFFFF' }}>
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {/* Show all / Show fewer toggle */}
-              {displayedPresets.length > 8 && (
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowAllPresets(!showAllPresets)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition cursor-pointer"
-                  >
-                    {showAllPresets ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5" />
-                        <span>Show fewer presets</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5" />
-                        <span>Show all {displayedPresets.length} presets</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Direct Image URL input */}
-            <div className="pt-2.5 border-t border-[#F1F5F9]">
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Or Paste Image / Poster Link
-              </label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
-                    <ImageIcon className="w-3.5 h-3.5" />
-                  </div>
-                  <input
-                    type="url"
-                    value={imageUrlInput}
-                    onChange={(e) => setImageUrlInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleApplyImageUrl();
-                      }
-                    }}
-                    placeholder="https://images.unsplash.com/... or paste image URL"
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:border-[#075CE5] focus:outline-none text-[#0F172A] bg-white placeholder-[#94A3B8]"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleApplyImageUrl()}
-                  className="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-black text-white text-xs font-bold transition cursor-pointer shrink-0 shadow-2xs"
-                  style={{ color: '#FFFFFF' }}
-                >
-                  Apply
-                </button>
-              </div>
-            </div>
-
-            {/* Custom Upload Dropzone */}
-            <div className="pt-2 border-t border-[#F1F5F9]">
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Or Upload Custom Poster / Flyer File
-              </label>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFileUpload(e, false)}
-              />
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-[#CBD5E1] hover:border-[#0F172A] rounded-2xl p-4 text-center cursor-pointer transition-colors bg-[#F8FAFC]"
-              >
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] mx-auto flex items-center justify-center text-[#64748B] mb-1.5 shadow-2xs">
-                  <Upload className="w-4 h-4" />
-                </div>
-                <div className="text-xs font-bold text-[#0F172A]">
-                  {uploadedFileName ? `Attached: ${uploadedFileName}` : 'Drop flyer image here or click to browse'}
-                </div>
-                <div className="text-[11px] text-[#94A3B8] mt-0.5">
-                  Supports PNG, JPG, WebP up to 5MB (16:9 recommended)
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================================= */}
-          {/* SECTION 4: Tickets, Passes & Guest Controls                               */}
-          {/* ========================================================================= */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#08B9F5]/10 text-[#08B9F5] border border-[#08B9F5]/25 flex items-center justify-center text-xs font-bold">4</span>
-                  <span>Passes, Pricing & RSVP Controls</span>
-                </h3>
-                <p className="text-xs text-[#64748B] ml-8">Capacity, ticket tiers, and guest questionnaire</p>
-              </div>
-            </div>
-
-            {/* Ticketing Mode Selector */}
-            <div>
-              <label className="block text-xs font-semibold text-[#475569] mb-1.5">
-                Ticket Type
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTicketingMode('free')}
-                  className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    ticketingMode === 'free'
-                      ? 'border-[#08B9F5] bg-[#08B9F5] text-white shadow-xs'
-                      : 'border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-white/5 text-[#475569] dark:text-white/70 hover:bg-[#F8FAFC] dark:hover:bg-white/10'
-                  }`}
-                >
-                  <Ticket className="w-3.5 h-3.5" />
-                  <span>Free RSVP</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTicketingMode('paid')}
-                  className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    ticketingMode === 'paid'
-                      ? 'border-[#08B9F5] bg-[#08B9F5] text-white shadow-xs'
-                      : 'border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-white/5 text-[#475569] dark:text-white/70 hover:bg-[#F8FAFC] dark:hover:bg-white/10'
-                  }`}
-                >
-                  <span>₹ Paid Pass</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTicketingMode('external')}
-                  className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    ticketingMode === 'external'
-                      ? 'border-[#08B9F5] bg-[#08B9F5] text-white shadow-xs'
-                      : 'border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-white/5 text-[#475569] dark:text-white/70 hover:bg-[#F8FAFC] dark:hover:bg-white/10'
-                  }`}
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>External Link</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Conditional Ticket Config */}
-            {ticketingMode === 'paid' && (
-              <div className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-white/5 border border-[#E2E8F0] dark:border-white/10 space-y-2">
-                <label className="block text-xs font-semibold text-[#475569] dark:text-white/70">
-                  Ticket Price (INR ₹)
-                </label>
-                <div className="relative max-w-xs">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#64748B] dark:text-white/60">
-                    ₹
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="499"
-                    value={priceInr}
-                    onChange={(e) => setPriceInr(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] dark:border-white/15 rounded-xl focus:outline-none focus:border-[#08B9F5] bg-white dark:bg-white/5 text-[#0F172A] dark:text-white font-bold"
-                  />
-                </div>
-                <p className="text-[11px] text-[#64748B] dark:text-white/50">
-                  0% platform host fees. Attendees pay directly via UPI / Card.
-                </p>
-              </div>
-            )}
-
-            {ticketingMode === 'external' && (
-              <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#475569] mb-1">
-                    External Ticket Link *
-                  </label>
-                  <div className="relative">
-                    <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
-                    <input
-                      type="url"
-                      placeholder="https://in.bookmyshow.com/... or https://insider.in/..."
-                      value={externalUrl}
-                      onChange={(e) => setExternalUrl(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#475569] mb-1">
-                    Display Price Label
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. ₹499 onwards"
-                    value={externalPrice}
-                    onChange={(e) => setExternalPrice(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Capacity Limit & Approval Mode */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#F1F5F9]">
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Capacity Limit (Spots)
-                </label>
-                <div className="relative">
-                  <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8]" />
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="50"
-                    value={capacity}
-                    onChange={(e) => setCapacity(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#475569] mb-1">
-                  Guest Pass Approval
-                </label>
-                <select
-                  value={approvalMode}
-                  onChange={(e) => setApprovalMode(e.target.value as 'instant' | 'inspection')}
-                  className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                >
-                  <option value="instant">Instant Pass (Immediate Confirmed)</option>
-                  <option value="inspection">Host Approval (Screen Requests)</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Attendee Info Requirements */}
-            <div className="pt-2 border-t border-[#F1F5F9]">
-              <span className="block text-xs font-semibold text-[#475569] mb-2">
-                Required Attendee Information
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <label className="p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center gap-2 text-xs cursor-pointer hover:bg-slate-100">
-                  <input
-                    type="checkbox"
-                    checked={askPhone}
-                    onChange={(e) => setAskPhone(e.target.checked)}
-                    className="rounded text-[#0F172A]"
-                  />
-                  <span>Phone / WhatsApp</span>
-                </label>
-
-                <label className="p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center gap-2 text-xs cursor-pointer hover:bg-slate-100">
-                  <input
-                    type="checkbox"
-                    checked={askPlusOne}
-                    onChange={(e) => setAskPlusOne(e.target.checked)}
-                    className="rounded text-[#0F172A]"
-                  />
-                  <span>Allow +1 Guest</span>
-                </label>
-
-                <label className="p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center gap-2 text-xs cursor-pointer hover:bg-slate-100">
-                  <input
-                    type="checkbox"
-                    checked={askDietary}
-                    onChange={(e) => setAskDietary(e.target.checked)}
-                    className="rounded text-[#0F172A]"
-                  />
-                  <span>Dietary Prefs</span>
-                </label>
-
-                <label className="p-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center gap-2 text-xs cursor-pointer hover:bg-slate-100">
-                  <input
-                    type="checkbox"
-                    checked={askTshirt}
-                    onChange={(e) => setAskTshirt(e.target.checked)}
-                    className="rounded text-[#0F172A]"
-                  />
-                  <span>T-Shirt Size</span>
-                </label>
-              </div>
-            </div>
-
-            {/* Custom Question Builder */}
-            <div className="pt-2 border-t border-[#F1F5F9] space-y-2.5">
-              <span className="block text-xs font-semibold text-[#475569]">
-                Custom Screening Questions
-              </span>
-
-              {customQuestions.map((q, idx) => (
-                <div
-                  key={q.id}
-                  className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between gap-2 text-xs"
-                >
-                  <span className="font-medium text-[#0F172A] truncate">
-                    {idx + 1}. {q.question} {q.required && <span className="text-red-500">*</span>}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveQuestion(idx)}
-                    className="text-slate-400 hover:text-red-600 p-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="e.g. What is your LinkedIn or portfolio link?"
-                  value={newQuestionText}
-                  onChange={(e) => setNewQuestionText(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-xs border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-                />
-                <label className="flex items-center gap-1.5 text-[11px] text-[#64748B] px-2">
-                  <input
-                    type="checkbox"
-                    checked={newQuestionRequired}
-                    onChange={(e) => setNewQuestionRequired(e.target.checked)}
-                    className="rounded text-[#0F172A]"
-                  />
-                  <span>Required</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleAddQuestion}
-                  disabled={!newQuestionText.trim()}
-                  className="py-1.5 px-3 rounded-xl bg-[#0F172A] text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
-                >
-                  Add
-                </button>
-              </div>
-            </div>
-
-            {/* Confirmation Pass Message */}
-            <div className="pt-2 border-t border-[#F1F5F9]">
-              <label className="block text-xs font-semibold text-[#475569] mb-1">
-                Post-Registration Confirmation Note
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Your pass is confirmed! Check your WhatsApp for gate directions."
-                value={confirmationMessage}
-                onChange={(e) => setConfirmationMessage(e.target.value)}
-                className="w-full px-3 py-2 text-xs sm:text-sm border border-[#E2E8F0] rounded-xl focus:outline-none focus:border-[#0F172A] bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Primary Submit Area at bottom of form */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <h4 className="text-sm font-bold text-[#0F172A]">Ready to go live?</h4>
-              <p className="text-xs text-[#64748B]">Publish your event to get a shareable pass link instantly.</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-[#075CE5] to-[#08B9F5] hover:opacity-95 text-white text-sm font-black flex items-center justify-center gap-2 transition-all shadow-xl shadow-[#075CE5]/30 cursor-pointer disabled:opacity-50 hover:scale-105 active:scale-95"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
-                  <span>Publishing Event...</span>
                 </>
               ) : (
-                <>
-                  <Sparkles className="w-4 h-4 fill-white" />
-                  <span>Publish Event Live ⚡</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Right Column: Persistent Sticky Live Preview (Desktop) */}
-        <div className="hidden lg:block lg:col-span-5 sticky top-24 space-y-4">
-          <div className="bg-white rounded-3xl p-5 border border-[#E2E8F0] shadow-sm space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#F1F5F9]">
-              <span className="text-xs font-black uppercase tracking-wider text-[#0F172A] flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Live Card Preview</span>
-              </span>
-              <span className="text-[11px] text-[#94A3B8]">Updates as you type</span>
-            </div>
-
-            {/* Event Card Attendee Preview */}
-            <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-white shadow-md hover:shadow-lg transition-shadow">
-              {/* Cover Image */}
-              <div className="relative h-44 w-full bg-slate-900 overflow-hidden event-card-cover">
-                <Image
-                  src={coverUrl}
-                  alt={title || 'Event Cover'}
-                  fill
-                  className="object-cover transition-all duration-300"
-                  unoptimized
+                <Input
+                  id="create-online-url"
+                  label="Meeting / Stream link"
+                  type="url"
+                  value={onlineUrl}
+                  onChange={(e) => setOnlineUrl(e.target.value)}
+                  placeholder="https://meet.google.com/..."
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              )}
 
-                {/* Badges on Card */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-black/70 backdrop-blur-md text-white border border-white/20" style={{ color: '#FFFFFF' }}>
-                    {category}
-                  </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase backdrop-blur-md border ${
-                      isPublic
-                        ? 'bg-emerald-500/80 text-white border-emerald-400/40'
-                        : 'bg-slate-900/80 text-amber-300 border-amber-400/30'
-                    }`}
-                    style={isPublic ? { color: '#FFFFFF' } : undefined}
-                  >
-                    {isPublic ? 'Public' : 'Private'}
-                  </span>
-                </div>
-
-                {/* Bottom title info over photo */}
-                <div className="absolute bottom-3 left-3 right-3">
-                  <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1 mb-1">
-                    <Calendar className="w-3 h-3" />
-                    <span>
-                      {date} · {startTime} IST
-                    </span>
+              <div className="flex items-center justify-between gap-4 rounded-input bg-page p-4">
+                <div className="flex items-center gap-3">
+                  {isPublic ? (
+                    <Globe className="w-5 h-5 text-violet" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-5 h-5 text-ink-secondary" aria-hidden="true" />
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      {isPublic ? 'Public on Vibe Discover' : 'Private invite-only link'}
+                    </p>
+                    <p className="text-xs text-ink-secondary">
+                      {isPublic ? 'Anyone nearby can find and RSVP.' : 'Only guests with your link can view.'}
+                    </p>
                   </div>
-                  <h3 className="text-base font-black text-white leading-snug line-clamp-2 drop-shadow-md" style={{ color: '#FFFFFF' }}>
-                    {title.trim() || 'Your Event Title'}
-                  </h3>
+                </div>
+                <Button variant="secondary" size="sm" onClick={() => setIsPublic((p) => !p)}>
+                  Switch
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <Button variant="secondary" onClick={() => setStep(1)}>
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </Button>
+                <Button variant="primary" size="lg" onClick={() => setStep(3)}>
+                  <span>Next: Design</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {/* STEP 4: DESIGN & PUBLISH */}
+          {step === 3 ? (
+            <div className="vibe-surface-paper rounded-card p-5 sm:p-7 space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl text-ink">Cover &amp; RSVP options</h2>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                  className="hidden"
+                />
+                <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Upload cover</span>
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {COVER_OPTIONS.map((opt) => {
+                  const active = coverUrl === opt.src;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => setCoverUrl(opt.src)}
+                      className={`vibe-focus relative h-20 rounded-input overflow-hidden border-2 cursor-pointer ${
+                        active ? 'border-violet ring-2 ring-violet' : 'border-transparent opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={opt.src} alt={opt.label} className="w-full h-full object-cover" />
+                      <span className="absolute inset-x-0 bottom-0 bg-ink/80 px-2 py-1 text-[10px] font-semibold text-white truncate">
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2 rounded-input bg-page p-4">
+                <p className="text-xs font-semibold text-ink">RSVP questions</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { label: 'Allow +1 guests', state: askPlusOne, toggle: () => setAskPlusOne((v) => !v) },
+                    { label: 'Ask dietary preference', state: askDietary, toggle: () => setAskDietary((v) => !v) },
+                    { label: 'Host approval required', state: approvalRequired, toggle: () => setApprovalRequired((v) => !v) },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={item.toggle}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        item.state
+                          ? 'bg-violet text-white'
+                          : 'bg-card text-ink-secondary border border-brand-surface'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Card Meta Content */}
-              <div className="p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1 text-[#64748B] truncate max-w-[190px]">
-                    <MapPin className="w-3.5 h-3.5 text-[#075CE5] shrink-0" />
-                    <span className="truncate">
-                      {eventType === 'online' ? 'Online Gathering' : venueName || city}
-                    </span>
-                  </div>
-                  <span className="font-extrabold text-[#0F172A]">
-                    {ticketingMode === 'free'
-                      ? 'Free RSVP'
-                      : ticketingMode === 'paid'
-                      ? `₹${priceInr}`
-                      : externalPrice || 'Tickets'}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between pt-2">
+                <Button variant="secondary" onClick={() => setStep(2)}>
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </Button>
+                <Button
+                  variant="violet"
+                  size="lg"
+                  loading={isSubmitting}
+                  onClick={() => handleSubmit()}
+                >
+                  <span>Publish event</span>
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
 
-                <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
-                  {tagline || description || 'Add a compelling tagline or description to excite your guests.'}
+        {/* RIGHT COLUMN: Sticky Live Preview (5 cols) */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-semibold text-ink-secondary">Live preview</span>
+            <div className="inline-flex items-center rounded-full bg-card p-1 border border-brand-surface">
+              {(['card', 'page'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setPreviewMode(m)}
+                  className={`min-h-[32px] px-3 rounded-full text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                    previewMode === m ? 'bg-ink text-white' : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {m === 'card' ? 'Feed card' : 'Full page'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {previewMode === 'card' ? (
+            <div className="vibe-shadow-card relative h-[300px] rounded-card overflow-hidden bg-ink">
+              <img src={coverUrl} alt={title || 'Preview'} className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute left-4 top-4">
+                <StatusPill tone="white">{category}</StatusPill>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 bg-ink/90 px-6 py-4 space-y-1">
+                <h3 className="font-display text-xl text-white leading-snug line-clamp-2">
+                  {title.trim() || 'Your event title'}
+                </h3>
+                <p className="text-xs text-soft-circle truncate">
+                  {formattedDatePreview} · {startTime} · {venueName.trim() || city}
                 </p>
-
-                {/* Host Profile Strip */}
-                <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs text-[#64748B]">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-bold text-[10px]">
-                      {profile?.name ? profile.name[0]?.toUpperCase() : 'H'}
-                    </div>
-                    <span className="font-semibold text-[#0F172A] text-xs">
-                      {profile?.name || 'Your Profile'}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-bold text-[#075CE5]">
-                    {capacity ? `${capacity} spots` : 'Open'}
-                  </span>
-                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Slide-Up Live Preview Drawer (Mobile Only) */}
-      {showMobilePreview && (
-        <div className="fixed inset-0 z-50 lg:hidden flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl space-y-3 pb-4">
-            <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0F172A]">Attendee Preview</span>
-              <button
-                type="button"
-                onClick={() => setShowMobilePreview(false)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="px-4">
-              <div className="rounded-2xl border border-[#E2E8F0] overflow-hidden">
-                <div className="relative h-40 w-full bg-slate-900">
-                  <Image src={coverUrl} alt="Cover Preview" fill className="object-cover" unoptimized />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                    <div className="text-[10px] font-bold text-amber-300">
-                      {date} · {startTime} IST
-                    </div>
-                    <div className="text-sm font-black truncate">{title.trim() || 'Your Event Title'}</div>
-                  </div>
+          ) : (
+            <div className="vibe-surface-lavender rounded-card p-5 space-y-4">
+              <div className="relative aspect-[16/9] rounded-card-sm overflow-hidden bg-ink">
+                <img src={coverUrl} alt={title || 'Preview'} className="w-full h-full object-cover" />
+              </div>
+              <div className="space-y-1.5">
+                <StatusPill tone="white">{category}</StatusPill>
+                <h3 className="font-display text-xl text-ink leading-tight">
+                  {title.trim() || 'Your event title'}
+                </h3>
+                <p className="text-xs font-semibold text-violet flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{formattedDatePreview} · {startTime}</span>
+                </p>
+                <p className="text-xs text-ink-secondary flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-violet" aria-hidden="true" />
+                  <span>{eventType === 'online' ? 'Online Event' : `${venueName.trim() || 'Venue'}, ${city}`}</span>
+                </p>
+              </div>
+              <div className="bg-card rounded-input p-3.5 space-y-1">
+                <p className="text-[11px] font-bold text-violet uppercase">About</p>
+                <p className="text-xs text-ink-secondary line-clamp-3">
+                  {description.trim() || tagline.trim() || 'Share the vibe, music, and what guests should bring.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-between text-xs text-ink">
+                <div className="flex items-center gap-2">
+                  <AvatarCircle name={profile?.name || 'You'} src={profile?.avatar_url} sizeClass="w-7 h-7" />
+                  <span className="font-semibold">{profile?.name || 'You'}</span>
                 </div>
-                <div className="p-3 text-xs space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B]">{eventType === 'online' ? 'Online' : venueName || city}</span>
-                    <span className="font-bold text-[#0F172A]">
-                      {ticketingMode === 'free' ? 'Free' : `₹${priceInr}`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B] line-clamp-2">{tagline || description}</p>
-                </div>
+                <span className="inline-flex items-center gap-1 text-ink-secondary font-semibold">
+                  <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{capacity || 40} spots</span>
+                </span>
               </div>
             </div>
-
-            <div className="px-4">
-              <button
-                type="button"
-                onClick={() => setShowMobilePreview(false)}
-                className="w-full py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sticky Bottom Bar for Mobile & Desktop (Direct Publish Action) */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] p-3 sm:p-4 shadow-xl">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          {/* Left: Dashboard link & Mobile Preview */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/create"
-              className="px-3.5 py-2 rounded-xl border border-[#E2E8F0] hover:bg-[#F8FAFC] text-xs font-semibold text-[#64748B] flex items-center gap-1.5 transition-all"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </Link>
-
-            {/* Mobile Preview Trigger Button */}
-            <button
-              type="button"
-              onClick={() => setShowMobilePreview(!showMobilePreview)}
-              className="lg:hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#075CE5]" />
-              <span>Preview</span>
-            </button>
-          </div>
-
-          {/* Right: Direct Publish Action */}
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#075CE5] to-[#08B9F5] hover:opacity-95 text-white text-xs sm:text-sm font-black flex items-center gap-2 transition-all shadow-lg shadow-[#075CE5]/30 cursor-pointer disabled:opacity-50 hover:scale-105 active:scale-95"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Publishing...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 fill-white" />
-                <span>Publish Event Live ⚡</span>
-              </>
-            )}
-          </button>
+          )}
         </div>
       </div>
     </div>
