@@ -1,40 +1,27 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  ArrowLeft,
-  Sparkles,
-  ShieldCheck
-} from 'lucide-react';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
-import BrandLogo from '@/components/common/BrandLogo';
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import {
   signInWithPassword,
   signInWithGoogle,
   sendEmailOtp,
   verifyEmailOtp,
   validateEmailInput,
-  loginAsDev
+  loginAsDev,
 } from '@/lib/auth';
+import { BearLoader, Button, Input, VibeLogo } from '@/components/vibe';
+import { GoogleColorLogo } from '@/components/vibe/GoogleColorLogo';
 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get('redirect');
 
-  const [isLocalhost, setIsLocalhost] = React.useState(false);
-
-  React.useEffect(() => {
+  const [isLocalhost, setIsLocalhost] = useState(false);
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const host = window.location.hostname;
       if (host === 'localhost' || host === '127.0.0.1') {
@@ -52,14 +39,24 @@ function LoginContent() {
   const [message, setMessage] = useState<string | null>(null);
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
-  
-  // 6-digit OTP verification flow (zero magic link)
+
   const [showOtpFlow, setShowOtpFlow] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
 
   const destination = redirectParam || '/';
+
+  const handleEmailChange = (val: string) => {
+    setEmail(val);
+    setEmailError(null);
+    if (val.includes('@') && val.includes('.')) {
+      const check = validateEmailInput(val);
+      setEmailSuggestion(check.suggestion ? check.suggestion.suggestedEmail : null);
+    } else {
+      setEmailSuggestion(null);
+    }
+  };
 
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,12 +85,11 @@ function LoginContent() {
         if (res.needsConfirmation) {
           setShowOtpFlow(true);
           setOtpSent(true);
-          setMessage('Your email is not verified yet. We have sent a verification code to your email. Enter it below to sign in:');
+          setMessage('Your email is not verified yet. Enter the verification code sent to your email:');
           return;
         }
         throw res.error;
       }
-
       router.push(destination);
     } catch (err: any) {
       setError(err.message || 'Invalid email or password. Please try again.');
@@ -148,13 +144,13 @@ function LoginContent() {
     e.preventDefault();
     const cleanOtp = otpCode.trim();
     if (!cleanOtp || (cleanOtp.length !== 4 && (cleanOtp.length < 6 || cleanOtp.length > 8))) {
-      setError('Please enter the 4-digit verification code from your email.');
+      setError('Please enter the verification code from your email.');
       return;
     }
 
     setOtpLoading(true);
     setError(null);
-    const { error: verifyErr } = await verifyEmailOtp(email.trim(), otpCode.trim(), 'organizer');
+    const { error: verifyErr } = await verifyEmailOtp(email.trim(), cleanOtp, 'organizer');
     setOtpLoading(false);
 
     if (verifyErr) {
@@ -165,346 +161,256 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F3F4F6] flex flex-col justify-between font-sans">
-      <Navbar />
+    <main className="relative min-h-[100dvh] w-full bg-page text-ink flex flex-col justify-between overflow-x-hidden px-4 sm:px-8 py-5 sm:py-7">
+      {/* Subtle organic background shapes */}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-44 -left-40 w-[520px] h-[520px] rounded-full bg-soft-circle/70" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-52 -right-32 w-[560px] h-[560px] rounded-full bg-brand-surface/50" />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white dark:bg-[#0D0D10] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-6 sm:p-8 animate-in fade-in">
-          {/* Header */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors font-medium"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to events</span>
-              </Link>
-              <BrandLogo size="sm" showSubtitle={false} />
-            </div>
-            <h1 className="font-black text-2xl tracking-tight text-slate-900 dark:text-white">Welcome back</h1>
-            <p className="text-xs text-slate-500 dark:text-white/60 mt-1">
-              Sign in to manage your events, check RSVPs, or create new gatherings.
-            </p>
+      {/* Top Row */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between">
+        <Link
+          href="/"
+          className="vibe-focus min-h-[44px] px-3 -ml-3 inline-flex items-center gap-2 text-sm font-semibold text-ink-secondary hover:text-ink transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>Back</span>
+        </Link>
+
+        <Link href="/" aria-label="Vibe home">
+          <VibeLogo size="md" />
+        </Link>
+
+        <Link
+          href="/"
+          className="vibe-focus min-h-[44px] px-3 -mr-3 inline-flex items-center text-sm font-semibold text-violet hover:text-ink transition-colors"
+        >
+          Browse events
+        </Link>
+      </div>
+
+      {/* Centered Layered Auth Card */}
+      <div className="relative z-10 w-full max-w-[440px] mx-auto my-auto py-4">
+        <div className="rounded-card sm:rounded-card-lg bg-card overflow-hidden shadow-sheet">
+          {/* Violet Artwork Banner */}
+          <div className="relative h-[160px] sm:h-[184px] bg-violet px-6 sm:px-8 pt-5 pb-12 flex flex-col items-center justify-center overflow-hidden">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full bg-violet-hover/70" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 w-44 h-48 rounded-full bg-gold rotate-12" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-14 w-44 h-40 rounded-full bg-pink -rotate-12" />
+
+            <h1 className="relative z-10 font-display text-2xl sm:text-[28px] leading-[1.12] tracking-tight text-white text-center text-balance">
+              {showOtpFlow && otpSent ? 'Check your\nemail' : 'Welcome\nback'}
+            </h1>
           </div>
 
-          {/* Localhost Fast Login Box */}
-          {isLocalhost && (
-            <div className="mb-6 p-4 rounded-xl bg-gradient-to-br from-amber-500/10 via-[#08B9F5]/10 to-transparent border border-amber-500/25 text-xs animate-in fade-in">
-              <div className="flex items-center gap-1.5 font-bold text-amber-500 mb-1">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Localhost Fast Sign-in</span>
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-white/70 mb-3 leading-relaxed">
-                Running on localhost? Bypass OAuth redirects or email codes and test directly with full role permissions:
-              </p>
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    loginAsDev('pandeysuyash100@gmail.com');
-                    router.push(destination);
-                  }}
-                  className="p-2.5 rounded-lg bg-white dark:bg-white/10 hover:bg-amber-500 hover:text-black dark:hover:text-black font-semibold text-[11px] border border-slate-200 dark:border-white/10 transition text-left cursor-pointer group shadow-2xs"
-                >
-                  <span className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 group-hover:text-black font-mono font-bold uppercase tracking-wider mb-0.5">
-                    <ShieldCheck className="w-3 h-3" />
-                    Developer Admin
-                  </span>
-                  <span className="font-bold text-slate-900 dark:text-white group-hover:text-black truncate block">Suyash Pandey</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    loginAsDev('mail.jaiswal@gmail.com');
-                    router.push(destination);
-                  }}
-                  className="p-2.5 rounded-lg bg-white dark:bg-white/10 hover:bg-amber-500 hover:text-black dark:hover:text-black font-semibold text-[11px] border border-slate-200 dark:border-white/10 transition text-left cursor-pointer group shadow-2xs"
-                >
-                  <span className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 group-hover:text-black font-mono font-bold uppercase tracking-wider mb-0.5">
-                    <ShieldCheck className="w-3 h-3" />
-                    Owner Admin
-                  </span>
-                  <span className="font-bold text-slate-900 dark:text-white group-hover:text-black truncate block">Ankur Jaiswal</span>
-                </button>
-              </div>
-              <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-white/40 pt-1">
-                <span>Tip: Add <code className="text-amber-500">http://localhost:3000/**</code> in Supabase to enable Google OAuth locally</span>
-              </div>
-            </div>
-          )}
-
-          {/* Google One-Click Login */}
-          <button
-            onClick={handleGoogleSignIn}
-            disabled={googleLoading || loading}
-            type="button"
-            className="w-full py-3 px-4 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-800 dark:text-white text-xs font-bold transition flex items-center justify-center gap-3 shadow-2xs hover:border-slate-300 dark:hover:border-white/30 disabled:opacity-50 cursor-pointer"
-          >
-            {googleLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-slate-600 dark:text-white" />
-                <span>Connecting with Google...</span>
-              </>
-            ) : (
-              <>
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
-              </>
-            )}
-          </button>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
-            <div className="h-px bg-slate-200 dark:bg-white/10 flex-1" />
-            <span className="text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-widest">
-              or email and password
-            </span>
-            <div className="h-px bg-slate-200 dark:bg-white/10 flex-1" />
-          </div>
-
-          {/* Feedback Messages */}
-          {error && (
-            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-start gap-2 text-xs text-red-500 dark:text-red-400 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-500 dark:text-red-400" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {message && (
-            <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2 text-xs text-emerald-600 dark:text-emerald-400 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{message}</span>
-            </div>
-          )}
-
-          {/* Standard Email/Password Form */}
-          <form onSubmit={handlePasswordSignIn} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-white/80 mb-1.5">
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-white/40" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setEmail(val);
-                    if (error) setError(null);
-                    if (emailError) setEmailError(null);
-                    if (val.trim()) {
-                      const check = validateEmailInput(val.trim());
-                      if (check.suggestion) {
-                        setEmailSuggestion(check.suggestion.suggestedEmail);
-                      } else {
-                        setEmailSuggestion(null);
-                      }
-                    } else {
-                      setEmailSuggestion(null);
-                    }
-                  }}
-                  onBlur={() => {
-                    if (email.trim()) {
-                      const check = validateEmailInput(email.trim());
-                      if (!check.isValid) {
-                        setEmailError(check.error || 'Please enter a valid email address.');
-                      } else {
-                        setEmailError(null);
-                      }
-                    }
-                  }}
-                  placeholder="you@example.com"
-                  className={`w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#111114] border ${
-                    emailError ? 'border-red-500 focus:border-red-400' : 'border-slate-200 dark:border-white/10 focus:border-[#08B9F5]'
-                  } rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#08B9F5]/15 dark:focus:ring-0 shadow-2xs transition-all`}
-                />
-              </div>
-              {emailSuggestion && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(emailSuggestion);
-                    setEmailSuggestion(null);
-                    setEmailError(null);
-                  }}
-                  className="mt-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg px-2.5 py-1 flex items-center gap-1.5 transition-colors text-left font-medium"
-                >
-                  <span>Did you mean <span className="underline font-bold">{emailSuggestion}</span>? Click to fix.</span>
-                </button>
-              )}
-              {emailError && (
-                <p className="mt-1 text-[11px] text-red-500 dark:text-red-400 font-medium flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 shrink-0" />
-                  <span>{emailError}</span>
+          {/* Card Body */}
+          <div className="-mt-6 relative z-10 rounded-t-card bg-card px-6 sm:px-8 pt-7 pb-8 space-y-5">
+            {isLocalhost ? (
+              <div className="rounded-input bg-gold/25 border border-gold p-3 space-y-2">
+                <p className="text-[11px] font-bold text-ink flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-violet" aria-hidden="true" />
+                  Local Dev Quick Sign-In
                 </p>
-              )}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="white"
+                    size="sm"
+                    onClick={() => {
+                      loginAsDev('pandeysuyash100@gmail.com');
+                      router.push(destination);
+                    }}
+                    className="w-full justify-start text-xs"
+                  >
+                    Founder Dev
+                  </Button>
+                  <Button
+                    variant="white"
+                    size="sm"
+                    onClick={() => {
+                      loginAsDev('mail.jaiswal@gmail.com');
+                      router.push(destination);
+                    }}
+                    className="w-full justify-start text-xs"
+                  >
+                    Admin Dev
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {error ? (
+              <div role="alert" className="rounded-input bg-pink/35 border border-pink p-3 flex items-start gap-2 text-xs font-semibold text-ink">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            ) : null}
+
+            {message ? (
+              <div className="rounded-input bg-soft-circle p-3 flex items-start gap-2 text-xs font-semibold text-ink">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-violet" aria-hidden="true" />
+                <span>{message}</span>
+              </div>
+            ) : null}
+
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth
+              loading={googleLoading}
+              onClick={handleGoogleSignIn}
+            >
+              <GoogleColorLogo className="w-5 h-5" />
+              <span>Continue with Google</span>
+            </Button>
+
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-soft-circle" />
+              <span className="text-xs font-semibold text-ink-secondary">or</span>
+              <div className="h-px flex-1 bg-soft-circle" />
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-white/80">Password</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowOtpFlow((p) => !p);
-                    setOtpSent(false);
-                    setOtpCode('');
-                    setError(null);
-                  }}
-                  className="text-[11px] font-medium text-slate-500 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                >
-                  {showOtpFlow ? 'Use password instead' : 'Sign in with verification code?'}
-                </button>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-white/40" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required={!showOtpFlow}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-[#111114] border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/30 focus:outline-none focus:border-[#08B9F5] focus:ring-2 focus:ring-[#08B9F5]/15 dark:focus:ring-0 shadow-2xs transition-all"
+            {!showOtpFlow ? (
+              <form onSubmit={handlePasswordSignIn} className="space-y-4">
+                <div>
+                  <Input
+                    id="login-email"
+                    label="Email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    placeholder="you@example.com"
+                    error={emailError}
+                    autoComplete="email"
+                  />
+                  {emailSuggestion ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(emailSuggestion);
+                        setEmailSuggestion(null);
+                        setEmailError(null);
+                      }}
+                      className="mt-1.5 text-xs font-semibold text-violet hover:underline cursor-pointer"
+                    >
+                      Did you mean {emailSuggestion}?
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="relative">
+                  <Input
+                    id="login-password"
+                    label="Password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    className="pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="vibe-focus absolute right-2 bottom-1.5 min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center text-ink-secondary hover:text-ink cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+                  Sign in
+                </Button>
+
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowOtpFlow(true);
+                      setError(null);
+                    }}
+                    className="font-semibold text-violet hover:underline cursor-pointer"
+                  >
+                    Sign in with email code
+                  </button>
+                  <Link
+                    href={`/signup${redirectParam ? `?redirect=${encodeURIComponent(redirectParam)}` : ''}`}
+                    className="font-semibold text-ink-secondary hover:text-ink"
+                  >
+                    Create account
+                  </Link>
+                </div>
+              </form>
+            ) : !otpSent ? (
+              <div className="space-y-4">
+                <Input
+                  id="otp-email"
+                  label="Email address"
+                  type="email"
+                  value={email}
+                  onChange={(e) => handleEmailChange(e.target.value)}
+                  placeholder="you@example.com"
+                  error={emailError}
                 />
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  loading={otpLoading}
+                  onClick={handleSendOtpCode}
+                >
+                  Send verification code
+                </Button>
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/40 hover:text-slate-600 dark:hover:text-white transition-colors"
+                  onClick={() => setShowOtpFlow(false)}
+                  className="w-full text-center text-xs font-semibold text-ink-secondary hover:text-ink cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  Back to password sign-in
                 </button>
               </div>
-            </div>
-
-            {!showOtpFlow && (
-              <button
-                type="submit"
-                disabled={loading || googleLoading}
-                className="w-full py-3 bg-[#08B9F5] hover:bg-[#075CE5] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-[#08B9F5]/20 disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <span>Sign In</span>
-                )}
-              </button>
-            )}
-          </form>
-
-          {/* 6-Digit Verification Code (OTP) Flow — NO MAGIC LINK */}
-          {showOtpFlow && (
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/10 space-y-3 animate-in fade-in">
-              {!otpSent ? (
-                <div className="space-y-2">
-                  <p className="text-[11px] text-slate-500 dark:text-white/60">
-                    Enter your email above to receive a secure verification code. No magic link or password needed.
-                  </p>
+            ) : (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <Input
+                  id="login-otp-code"
+                  label="Verification code"
+                  type="text"
+                  inputMode="numeric"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="Enter code from email"
+                />
+                <Button type="submit" variant="primary" size="lg" fullWidth loading={otpLoading}>
+                  Verify &amp; sign in
+                </Button>
+                <div className="flex items-center justify-between text-xs">
                   <button
                     type="button"
                     onClick={handleSendOtpCode}
-                    disabled={otpLoading || loading || googleLoading}
-                    className="w-full py-2.5 px-3 border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-800 dark:text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                    className="font-semibold text-violet hover:underline cursor-pointer"
                   >
-                    {otpLoading ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Sending Code...</span>
-                      </>
-                    ) : (
-                      <span>Send Code to Email</span>
-                    )}
+                    Didn&apos;t get code? Resend
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setShowOtpFlow(false);
+                    }}
+                    className="font-semibold text-ink-secondary hover:text-ink cursor-pointer"
+                  >
+                    Use password
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleVerifyOtp} className="space-y-3">
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 dark:text-white block mb-1">
-                      Enter 4-Digit Verification Code
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={4}
-                      required
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="••••"
-                      autoFocus
-                      className="w-full text-center tracking-[0.5em] sm:tracking-[0.6em] font-mono text-2xl font-black py-2.5 bg-white dark:bg-[#111114] border-2 border-[#08B9F5]/40 focus:border-[#08B9F5] rounded-xl text-slate-900 dark:text-white placeholder:text-slate-300 dark:placeholder:text-white/20 focus:outline-none shadow-2xs transition-colors"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={otpLoading || otpCode.trim().length !== 4}
-                    className="w-full py-2.5 bg-[#08B9F5] hover:bg-[#075CE5] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-[#08B9F5]/20 disabled:opacity-50 cursor-pointer"
-                  >
-                    {otpLoading ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                        <span>Verifying...</span>
-                      </>
-                    ) : (
-                      <span>Verify & Sign In</span>
-                    )}
-                  </button>
-
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={handleSendOtpCode}
-                      disabled={otpLoading}
-                      className="text-[11px] text-white/60 hover:text-white underline transition-colors cursor-pointer"
-                    >
-                      Didn&apos;t get code? Resend
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          )}
-
-          {/* Footer switch to Sign Up */}
-          <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/10 text-center">
-            <p className="text-xs text-slate-500 dark:text-white/60">
-              Don&apos;t have an account yet?{' '}
-              <Link
-                href={redirectParam ? `/signup?redirect=${encodeURIComponent(redirectParam)}` : '/signup'}
-                className="font-bold text-[#08B9F5] hover:underline"
-              >
-                Create an account
-              </Link>
-            </p>
+              </form>
+            )}
           </div>
         </div>
-      </main>
+      </div>
 
-      <Footer />
-    </div>
+      <footer className="relative z-10 text-center text-xs text-ink-secondary">
+        Vibe by Swaniki · Safe, verified event passes
+      </footer>
+    </main>
   );
 }
 
@@ -512,8 +418,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#050505] text-[#08B9F5]">
-          <Loader2 className="w-6 h-6 animate-spin text-[#08B9F5]" />
+        <div className="min-h-screen bg-page flex items-center justify-center p-6">
+          <BearLoader label="Loading sign in..." />
         </div>
       }
     >
