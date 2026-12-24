@@ -53,8 +53,8 @@ export function VibeNavbar({
     const handleLocationChange = () => {
       setActiveCity(getUserCity() || 'All India');
     };
-    window.addEventListener('vibe_location_changed', handleLocationChange);
-    return () => window.removeEventListener('vibe_location_changed', handleLocationChange);
+    window.addEventListener('vibe:location_changed', handleLocationChange);
+    return () => window.removeEventListener('vibe:location_changed', handleLocationChange);
   }, []);
 
   useEffect(() => {
