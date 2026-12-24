@@ -187,51 +187,45 @@ export default function AutoLocationDetector() {
     <>
       {/* Onboarding Location Permission Dialog (Asks once after splash & walkthrough) */}
       {showPrompt && (
-        <div className="fixed inset-0 z-[9995] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[9995] bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div
-            className="bg-white dark:bg-[#0A1024] border border-slate-200 dark:border-white/10 w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-7 relative animate-in zoom-in-95 duration-200 text-[#0F172A] dark:text-white"
+            className="bg-card border border-brand-surface w-full max-w-md rounded-card shadow-sheet p-6 sm:p-7 relative animate-in zoom-in-95 duration-200 text-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               type="button"
               onClick={handleDismiss}
-              className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-full transition cursor-pointer"
+              className="vibe-focus absolute top-5 right-5 w-8 h-8 text-ink-secondary hover:text-ink bg-page hover:bg-soft-circle rounded-full flex items-center justify-center transition cursor-pointer"
               title="Maybe Later"
+              aria-label="Close location prompt"
             >
               <X className="w-4 h-4" />
             </button>
 
-            {/* Glowing Compass Badge */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="relative flex items-center justify-center">
-                <span className="absolute inline-flex h-10 w-10 rounded-2xl bg-[#0038A8]/25 animate-ping opacity-40" />
-                <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0038A8] to-[#1E6BFF] text-white flex items-center justify-center shadow-md shadow-[#0038A8]/30">
-                  <Compass className="w-5 h-5" />
-                </div>
+              <div className="w-11 h-11 rounded-full bg-soft-circle text-violet flex items-center justify-center shrink-0">
+                <Compass className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-mono font-bold tracking-widest text-[#0038A8] dark:text-[#4D8CFF] uppercase">
+                <span className="text-[11px] font-semibold tracking-wider text-violet uppercase">
                   Nearby Experiences
                 </span>
-                <h3 className="text-lg font-black text-[#0F172A] dark:text-white leading-tight font-display">
+                <h3 className="text-lg font-display text-ink leading-tight">
                   Find Events in Your City
                 </h3>
               </div>
             </div>
 
-            {/* Description */}
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-              Allow location access so Vibe can curate underground music gigs, candlelit baithaks, tech mixers, and spontaneous flash vibes closest to you.
+            <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-6">
+              Allow location access so Vibe can curate house parties, live music gigs, sports, and meetups closest to you.
             </p>
 
-            {/* Actions */}
             <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={handleAllowClick}
                 disabled={isLocating}
-                className="w-full py-3 px-4 rounded-xl bg-[#0038A8] hover:bg-[#002B82] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm hover:shadow transition cursor-pointer disabled:opacity-75"
+                className="vibe-focus w-full min-h-[46px] py-3 px-4 rounded-full bg-violet hover:bg-violet-hover text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-btn-violet transition cursor-pointer disabled:opacity-60"
               >
                 {isLocating ? (
                   <>
@@ -250,35 +244,33 @@ export default function AutoLocationDetector() {
                 type="button"
                 onClick={handleSelectManually}
                 disabled={isLocating}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 border border-slate-200 dark:border-white/10 transition cursor-pointer"
+                className="vibe-focus w-full min-h-[44px] py-2.5 px-4 rounded-full bg-soft-circle hover:bg-brand-surface text-ink font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
               >
-                <MapPin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <MapPin className="w-4 h-4 text-violet" />
                 <span>Select City Manually</span>
               </button>
             </div>
 
-            {/* Subtle reassurance */}
-            <p className="text-[10px] text-slate-400 dark:text-slate-400 text-center mt-4">
+            <p className="text-[11px] text-ink-secondary text-center mt-4">
               Your location is only used locally to calculate distances. Never shared or tracked.
             </p>
           </div>
         </div>
       )}
 
-      {/* Location Detected Floating Pill Toast */}
       {toastCity && (
-        <div className="fixed top-18 sm:top-20 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-top-3 duration-300 pointer-events-none px-4 w-full max-w-sm flex justify-center">
-          <div className="pointer-events-auto bg-white/95 dark:bg-[#07133A]/95 text-slate-900 dark:text-white pl-2.5 pr-3 py-1.5 rounded-full shadow-[0_10px_35px_rgba(0,10,40,0.18)] border border-slate-200/90 dark:border-white/15 backdrop-blur-md flex items-center gap-2 text-xs">
-            <div className="w-6 h-6 rounded-full bg-blue-50 dark:bg-white/10 text-[#0038A8] dark:text-sky-300 flex items-center justify-center shrink-0">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-top-3 duration-300 pointer-events-none px-4 w-full max-w-sm flex justify-center">
+          <div className="pointer-events-auto bg-card/95 text-ink pl-2.5 pr-3 py-1.5 rounded-full shadow-toast border border-brand-surface backdrop-blur-md flex items-center gap-2 text-xs">
+            <div className="w-6 h-6 rounded-full bg-soft-circle text-violet flex items-center justify-center shrink-0">
               <MapPin className="w-3.5 h-3.5" />
             </div>
             <span className="text-[11px] sm:text-xs font-medium truncate">
-              Browsing events near <span className="font-bold text-[#0038A8] dark:text-sky-300">{toastCity}</span>
+              Browsing events near <span className="font-semibold text-violet">{toastCity}</span>
             </span>
             <button
               type="button"
               onClick={() => setToastCity(null)}
-              className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 ml-0.5"
+              className="w-5 h-5 rounded-full flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-soft-circle transition-colors cursor-pointer shrink-0 ml-0.5"
               aria-label="Dismiss location toast"
             >
               <X className="w-3 h-3" />

@@ -1508,8 +1508,8 @@ function VibesContent() {
             </button>
           </div>
 
-          {/* Right Card: Details & Actions matching screenshot */}
-          <div className="vibe-details-card w-[clamp(360px,32vw,460px)] h-[min(620px,calc(100vh-140px))] min-h-[490px] rounded-[32px] bg-white dark:bg-[#0D1D35] border border-slate-100 dark:border-white/10 p-6 lg:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.06)] dark:shadow-2xl flex flex-col justify-between shrink-0 overflow-hidden relative transition-colors">
+          {/* Right Card: Details & Actions */}
+          <div className="vibe-details-card w-[clamp(360px,32vw,460px)] h-[min(620px,calc(100vh-140px))] min-h-[490px] rounded-card bg-card border border-brand-surface p-6 lg:p-7 shadow-card flex flex-col justify-between shrink-0 overflow-hidden relative transition-colors">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={currentVibe.id || currentVibe.slug}
@@ -1523,74 +1523,74 @@ function VibesContent() {
                   {/* Host Identity Row */}
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-900/40 text-[#0038A8] dark:text-sky-300 border border-blue-100 dark:border-blue-800/50 flex items-center justify-center font-bold text-sm shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-soft-circle text-violet border border-brand-surface flex items-center justify-center font-bold text-sm shrink-0">
                         {currentVibe.host_initials || 'SS'}
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">{currentVibe.host_name}</h4>
-                        <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1 mt-0.5 font-medium">
-                          <span className="text-amber-500">★</span>
+                        <h4 className="text-sm font-bold text-ink tracking-tight">{currentVibe.host_name}</h4>
+                        <p className="text-xs text-ink-secondary flex items-center gap-1 mt-0.5 font-medium">
+                          <span className="text-gold">★</span>
                           <span>{currentVibe.host_rating || '4.9'} · {currentVibe.host_vibes_count || '12'} vibes hosted</span>
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink-secondary bg-soft-circle px-3 py-1 rounded-full shrink-0">
                       VERIFIED HOST
                     </span>
                   </div>
 
                   {/* Category Tag & Headline */}
                   <div className="mt-5">
-                    <span className="text-xs font-bold tracking-wider text-[#0038A8] dark:text-sky-300 uppercase font-mono">
+                    <span className="text-xs font-semibold tracking-wider text-violet uppercase">
                       {currentVibe.category}
                     </span>
-                    <h2 className="text-2xl lg:text-[28px] font-black tracking-tight text-slate-900 dark:text-white mt-1.5 leading-snug">
+                    <h2 className="font-display text-2xl lg:text-[26px] text-ink mt-1.5 leading-snug">
                       {currentVibe.title}
                     </h2>
                   </div>
 
                   {/* Date, Time, Venue Box */}
-                  <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-white/5 border border-slate-100 dark:border-white/10 space-y-2 mt-4 text-xs font-medium text-slate-700 dark:text-slate-200">
+                  <div className="p-4 rounded-input bg-page border border-brand-surface space-y-2 mt-4 text-xs font-medium text-ink">
                     <div className="flex items-center gap-2.5">
-                      <Calendar className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
+                      <Calendar className="w-4 h-4 text-violet shrink-0" />
                       <span className="font-semibold uppercase">{currentVibe.formatted_date}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <Clock className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
+                      <Clock className="w-4 h-4 text-violet shrink-0" />
                       <span className="font-semibold">{currentVibe.formatted_time}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#0038A8] dark:text-sky-300 shrink-0" />
+                      <MapPin className="w-4 h-4 text-violet shrink-0" />
                       <span className="font-semibold break-words">{currentVibe.location_name}</span>
                     </div>
                   </div>
 
-                  {/* About Section (No line cuts or hidden content) */}
+                  {/* About Section */}
                   <div className="mt-3.5 flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1 block shrink-0">
+                    <span className="text-[11px] font-bold text-ink-secondary uppercase tracking-wider mb-1 block shrink-0">
                       ABOUT THIS VIBE
                     </span>
-                    <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed overflow-y-auto no-scrollbar pr-1 flex-1">
+                    <div className="text-xs sm:text-sm text-ink-secondary leading-relaxed overflow-y-auto vibe-no-scrollbar pr-1 flex-1">
                       <StructuredDescription description={currentVibe.description} />
                     </div>
                   </div>
 
-                  {/* Spots Capacity Bar (if applicable) */}
+                  {/* Spots Capacity Bar */}
                   {currentVibe.has_spots_limit && (currentVibe.capacity || 0) > 0 && (
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 space-y-1.5 mt-2">
+                    <div className="p-3 rounded-input bg-page border border-brand-surface space-y-1.5 mt-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-700 dark:text-neutral-300 flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-slate-400 dark:text-neutral-400" />
+                        <span className="font-semibold text-ink flex items-center gap-1.5">
+                          <Users className="w-3.5 h-3.5 text-ink-secondary" />
                           <span>{currentVibe.going_count}/{currentVibe.capacity} going</span>
                         </span>
-                        <span className="font-bold text-[#0038A8] dark:text-sky-300 flex items-center gap-1">
+                        <span className="font-semibold text-violet flex items-center gap-1">
                           <Zap className="w-3 h-3 fill-current" />
                           <span>{currentVibe.spots_left} spots left</span>
                         </span>
                       </div>
-                      <div className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-soft-circle rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#0038A8] dark:bg-sky-400 rounded-full transition-all duration-500"
+                          className="h-full bg-violet rounded-full transition-all duration-500"
                           style={{ width: `${Math.min(100, (currentVibe.going_count / (currentVibe.capacity || 1)) * 100)}%` }}
                         />
                       </div>
@@ -2048,25 +2048,23 @@ function VibesContent() {
               animate={{ x: 0 }}
               exit={{ x: -340 }}
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-              className="fixed top-0 bottom-0 left-0 z-50 w-72 sm:w-80 h-full bg-white dark:bg-[#0D1D35] border-r border-slate-200/90 dark:border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.3)] flex flex-col justify-between p-6 select-none overflow-y-auto no-scrollbar"
+              className="fixed top-0 bottom-0 left-0 z-50 w-72 sm:w-80 h-full bg-card border-r border-brand-surface shadow-sheet flex flex-col justify-between p-6 select-none overflow-y-auto vibe-no-scrollbar"
             >
               <div>
-                {/* Header */}
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+                  <span className="text-[11px] font-bold tracking-wider text-ink-secondary uppercase">
                     CATEGORIES
                   </span>
                   <button
                     type="button"
                     onClick={() => setFilterOpen(false)}
-                    className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-page hover:bg-soft-circle flex items-center justify-center text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                     aria-label="Close categories"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Categories List */}
                 <div className="space-y-1.5">
                   {ACTIVITY_FILTERS.map((cat) => {
                     const isSelected = selectedActivity === cat.id;
@@ -2080,53 +2078,42 @@ function VibesContent() {
                           setCurrentIndex(0);
                           setFilterOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full transition-all cursor-pointer ${
                           isSelected
-                            ? 'category-active-btn bg-[#0038A8] text-white shadow-md shadow-blue-900/30'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-white'
+                            ? 'bg-violet text-white shadow-btn-violet'
+                            : 'text-ink hover:bg-soft-circle'
                         }`}
-                        style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' } : undefined}
                       >
                         <div className="flex items-center gap-2.5">
                           <span
                             className={`w-2 h-2 rounded-full ${
-                              isSelected ? 'bg-sky-300' : 'bg-slate-300 dark:bg-slate-600'
+                              isSelected ? 'bg-gold' : 'bg-brand-surface'
                             }`}
                           />
-                          <span
-                            className={`text-xs sm:text-sm ${isSelected ? 'font-bold text-white' : 'font-medium'}`}
-                            style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}
-                          >
+                          <span className={`text-xs sm:text-sm ${isSelected ? 'font-semibold text-white' : 'font-medium'}`}>
                             {cat.label}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
                               isSelected
                                 ? 'bg-white/20 text-white'
-                                : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-neutral-400'
+                                : 'bg-page text-ink-secondary'
                             }`}
-                            style={isSelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}
                           >
                             {count}
                           </span>
-                          {isSelected && (
-                            <Check
-                              className="w-4 h-4 stroke-[2.5] text-white shrink-0"
-                              style={{ stroke: '#FFFFFF', color: '#FFFFFF' }}
-                            />
-                          )}
+                          {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Section 2: FILTER BY CITY */}
                 <div className="mt-8">
-                  <span className="text-[11px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-3 block">
+                  <span className="text-[11px] font-bold tracking-wider text-ink-secondary uppercase mb-3 block">
                     FILTER BY CITY
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -2144,16 +2131,13 @@ function VibesContent() {
                             setCurrentIndex(0);
                             setFilterOpen(false);
                           }}
-                          className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer ${
+                          className={`py-2 px-3 rounded-full text-xs font-semibold text-center transition-all cursor-pointer ${
                             isCitySelected
-                              ? 'city-active-btn bg-[#0038A8] text-white shadow-md shadow-blue-900/30'
-                              : 'bg-white hover:bg-slate-50 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200/90 dark:border-white/10 text-slate-700 dark:text-slate-200'
+                              ? 'bg-violet text-white shadow-btn-violet'
+                              : 'bg-page hover:bg-soft-circle border border-brand-surface text-ink'
                           }`}
-                          style={isCitySelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' } : undefined}
                         >
-                          <span style={isCitySelected ? { color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' } : undefined}>
-                            {city.name}
-                          </span>
+                          <span>{city.name}</span>
                         </button>
                       );
                     })}
@@ -2161,7 +2145,6 @@ function VibesContent() {
                 </div>
               </div>
 
-              {/* Section 3: Bottom Action Button */}
               <div className="pt-6 mt-auto">
                 <button
                   type="button"
@@ -2169,16 +2152,10 @@ function VibesContent() {
                     setFilterOpen(false);
                     setCreateModalOpen(true);
                   }}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#0038A8] hover:bg-[#173DAA] active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-900/30 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF', backgroundColor: '#0038A8' }}
+                  className="w-full py-3 px-4 rounded-full bg-violet hover:bg-violet-hover active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-btn-violet flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >
-                  <Plus className="w-4 h-4 stroke-[2.5]" style={{ stroke: '#FFFFFF', color: '#FFFFFF' }} />
-                  <span
-                    className="font-bold text-white"
-                    style={{ color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
-                  >
-                    Host an Instant Vibe
-                  </span>
+                  <Plus className="w-4 h-4" />
+                  <span>Host an Instant Vibe</span>
                 </button>
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 text-center mt-2 font-medium">
                   Free 60-second spontaneous gathering
