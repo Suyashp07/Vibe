@@ -2,13 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
+import { VibeFooter as Footer, VibeNavbar as Navbar } from '@/components/vibe';
 import { ShieldAlert, ArrowLeft, ExternalLink, CheckCircle2, AlertTriangle, FileText } from 'lucide-react';
 
 export default function DisclaimerPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#050505] text-[#F3F4F6] font-sans selection:bg-[#08B9F5] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-page text-ink font-sans selection:bg-brand-surface selection:text-ink">
       <Navbar />
 
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 w-full">

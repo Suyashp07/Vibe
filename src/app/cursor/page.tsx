@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
+import { VibeFooter as Footer, VibeNavbar as Navbar } from '@/components/vibe';
 import Magnetic from '@/components/common/MagneticButton';
 import {
   ArrowLeft,
